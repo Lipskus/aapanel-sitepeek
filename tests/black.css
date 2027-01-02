@@ -1,0 +1,33 @@
+/* Shadow DOM preview. Load after SitePeek 0.9.0 styles. */
+.app.dark {
+  --paper:#101112;
+  --soft:#1a1c1e;
+  --line:#303337;
+  --ink:#f3f5f6;
+  --muted:#aeb5bc;
+  --green:#64eba5;
+  --active:#0c3023;
+  --cta:#087440;
+  --blue:#79b7ff;
+  --sky:#10263e;
+  --amber:#ffc062;
+  --gold:#32230e;
+  --red:#ff8793;
+  --rose:#391920;
+  background:#000;
+  accent-color:var(--green);
+  scrollbar-color:#53585d var(--paper);
+}
+.app.dark :is(article,aside,footer,.panel) {box-shadow:none}
+.app.dark aside {border-top-color:var(--green);background:linear-gradient(#10221b,var(--paper) 9em)}
+.app.dark th {color:var(--muted)}
+.app.dark :is(button,input,select):not(.cta):not(:disabled):hover {border-color:var(--green)}
+.app.dark .cta {background:#51e69a;color:#001c0f;border-color:#51e69a}
+.app.dark .cta:hover {background:#81f1b6;color:#001c0f}
+.app.dark :focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+.app.dark [data-remove] {color:var(--red)!important}
+.app.dark .plot [stroke="#00964a"] {stroke:var(--green)}
+.app.dark .plot [fill="#00883e"] {fill:var(--cta)}
+.app.dark[data-screen] .shade {background:rgb(0 0 0 / 72%)}
+.app.dark[data-screen] .modal {background:#151719;border-color:#414549;box-shadow:0 18px 68px #000b}
+.app.dark .setting input:checked+span {border-color:var(--green);color:var(--green)}

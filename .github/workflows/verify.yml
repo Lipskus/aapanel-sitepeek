@@ -1,0 +1,59 @@
+name: Verify SitePeek
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s tests
+      - name: Build twice and verify the candidate
+        run: |
+          git clone https://github.com/Lipskus/aapanel-plugin-devkit.git devkit
+          git -C devkit checkout --detach 79ee73363b5f8a6bc75d73396b3299c40078a470
+          python3 tools/build_host.py devkit SitePeek-0.9.3.zip
+          python3 tools/build_host.py devkit repeat.zip
+          cmp SitePeek-0.9.3.zip repeat.zip
+          python3 tools/verify_zip.py SitePeek-0.9.3.zip
+          sha256sum SitePeek-0.9.3.zip > SHA256SUMS
+  prerelease:
+    needs: verify
+    if: (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.before == '7bba44a3eec3bbc5a961e46eedc982fa1082be72')) && github.ref == 'refs/heads/main' && github.repository == 'Lipskus/aapanel-sitepeek'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build twice and verify the candidate
+        run: |
+          git clone https://github.com/Lipskus/aapanel-plugin-devkit.git devkit
+          git -C devkit checkout --detach 79ee73363b5f8a6bc75d73396b3299c40078a470
+          python3 tools/build_host.py devkit SitePeek-0.9.3.zip
+          python3 tools/build_host.py devkit repeat.zip
+          cmp SitePeek-0.9.3.zip repeat.zip
+          python3 tools/verify_zip.py SitePeek-0.9.3.zip
+          sha256sum SitePeek-0.9.3.zip > SHA256SUMS
+      - name: Publish the verified pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c SHA256SUMS
+          gh release create v0.9.3 SitePeek-0.9.3.zip SHA256SUMS --target "$GITHUB_SHA" --prerelease --title "SitePeek 0.9.3" --notes-file CHANGELOG.md
+
+          gh release view v0.9.3 --json isPrerelease,isDraft,assets,url > "$RUNNER_TEMP/release.json"
+          jq -e '.isPrerelease and (.isDraft == false) and ([.assets[].name] | sort == ["SHA256SUMS","SitePeek-0.9.3.zip"])' "$RUNNER_TEMP/release.json"
+          jq -r '.url' "$RUNNER_TEMP/release.json"
+          gh release download v0.9.3 --dir "$RUNNER_TEMP/published"
+          cmp SHA256SUMS "$RUNNER_TEMP/published/SHA256SUMS"
+          cmp SitePeek-0.9.3.zip "$RUNNER_TEMP/published/SitePeek-0.9.3.zip"

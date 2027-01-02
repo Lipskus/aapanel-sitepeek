@@ -1,0 +1,1113 @@
+<section data-kit="sitepeek"></section>
+<script>
+(()=>{
+"use strict";
+// SPDX-License-Identifier: MPL-2.0
+// SitePeek source including info.json is under the Mozilla Public License, v. 2.0.
+// Obtain the license at https://mozilla.org/MPL/2.0/ . The DevKit icon is under 0BSD.
+const host = document.querySelector('[data-kit="sitepeek"]:not([data-mounted])');
+if(!host)return;
+host.dataset.mounted="true";
+const root=host.attachShadow({mode:"open"});
+const version = "0.9.3";
+const infoURL="/plugin?action=a&name=sitepeek&s=get_info";
+const $=q=>root.querySelector(q);
+root.innerHTML="<style>:host{all:initial;display:block;container-type:inline-size}\n*{box-sizing:border-box}\n.app{--ink:#0b0e1e;--muted:#4b5465;--green:#00451b;--active:#ccfce5;--paper:#fff;--line:#c8d1df;--soft:#f5f8fc;--blue:#065cff;--amber:#9d5a00;--red:#d30d28;--gold:#fff2dc;--sky:#e5f1ff;--rose:#ffe8ec;--cta:#008d39;background:var(--paper);color:var(--ink);font:clamp(14px,1.22cqw,20px)/1.33 Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums;padding:0 .55cqw .65em;position:relative;min-height:360px;overflow-wrap:anywhere;color-scheme:light}\n.dark{--ink:#eef5ff;--paper:#101822;--line:#394957;--soft:#192534;--green:#88f5b5;--active:#153d30;--muted:#bdc9dc;--blue:#82bdff;--sky:#162d50;--amber:#ffc26b;--gold:#392b18;--red:#ff929a;--rose:#401f2b;--cta:#087b3b;color-scheme:dark}\nh1,h2,h3,p{margin:0 0 .45em}h1,h2,h3,.brand{letter-spacing:-.035em;font-weight:800;line-height:1.12}\nh1,h2{font-size:1.55em}h3{font-size:1.15em}p{line-height:1.42}small,.muted{color:var(--muted);font-size:.87em}b,strong{font-weight:750}\nbutton,input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:.38em;padding:.43em .72em;max-width:100%;min-width:0}button,select{cursor:pointer;font-weight:700}button:hover,select:hover{background:var(--active);color:var(--green)}button:disabled{opacity:.52;cursor:default}\n:focus-visible{outline:3px solid var(--blue);outline-offset:-2px}\nheader,nav,.row,.strip,footer,.tabs,.tools,.stats,.brand{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}\nheader{padding:.33em .6em .62em;gap:1em}.brand{font-size:1.95em;gap:.24em;padding:0;background:none;border:0}.brand svg{width:1.55em}\nnav{flex:1;gap:.12em;font-size:1.07em}nav button,.tabs button,.link,th button{border:0;background:none;border-radius:.28em}\nnav button{padding:.48em .73em}.on,button[aria-current=page]{background:var(--active);color:var(--green)}\n.tools{gap:.52em;font-size:.94em}.strip{padding:.52em 1em;background:linear-gradient(90deg,var(--active),color-mix(in srgb,var(--active) 70%,var(--paper)),var(--active));font-size:1.12em;border-radius:.5em;gap:.75em;margin-bottom:1em;font-weight:bold}\n.strip span+span,footer span+span{border-left:1px solid var(--muted);padding-left:1em}.strip b,.good,.link,aside h2{color:var(--green)}\n.strip .now,.cta{background:var(--cta);color:white;border:none;border-radius:.33em;padding:.2em .5em;font-weight:bold}.cta{padding:.5em 1.2em;font-size:1.06em}.cta:hover{background:#006c2a;color:white}\nmain{min-width:0}.split{display:grid;grid-template-columns:minmax(0,2.55fr) minmax(0,1fr);align-items:stretch;gap:1.15em}.half{grid-template-columns:repeat(2,minmax(0,1fr))}\narticle,aside,footer,.panel{border:1px solid var(--line);background:var(--paper);border-radius:.48em;min-width:0;padding:.75em .9em;box-shadow:0 1px 3px #18396009}\naside{border-top:.33em solid var(--cta);display:flex;flex-direction:column;padding:.65em 1em;gap:.45em}aside .cta:last-child{margin:auto auto 0;width:94%}aside p{margin:0}\nmain>*+*,article>*+*,.stack>*+*{margin-top:.8em}article>h2+*,article>h1+*{margin-top:.35em}\n.row{justify-content:space-between}.row h1,.row h2{margin:0}\n.stats{gap:.75em}.tag,.note,.kpi{padding:.29em .6em;background:var(--sky);border-radius:.37em;font-weight:700}.tag b{color:var(--blue);font-size:1.18em;margin-left:.28em}.tag.gold b,.amber{color:var(--amber)}.tag.rose b,.red{color:var(--red)}.blue{color:var(--blue)}\n.gold{background:var(--gold)}.rose{background:var(--rose)}.mint{background:var(--active)}.note{padding:.6em .75em;font-size:1.04em}\n.kpi{display:flex;align-items:center;gap:.5em;font-size:1.25em;line-height:1.13;background:var(--gold);border:1px solid #efa42266}.kpi strong{font-size:2.1em;color:var(--amber);letter-spacing:-.04em}\n.link,th button{padding:0;text-align:left}.link{font-weight:750}.link:hover{text-decoration:underline}\n.scroll{overflow:auto;max-height:30em;min-width:0}table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;white-space:nowrap}td,th{padding:.38em .48em;border-bottom:1px solid var(--line);font-size:1em}th{position:sticky;top:0;background:var(--paper);z-index:1;font-weight:bold}td:first-child{font-weight:bold}tr.selected,tbody tr:hover{background:var(--active)}tr:last-child td{border-bottom:0}th button{font-weight:bold}th i{color:var(--muted);font-style:normal}\nmeter{width:8em;height:1.12em;vertical-align:middle;accent-color:var(--cta);margin-right:.5em}meter::-webkit-meter-bar{background:var(--line);border:0}meter::-webkit-meter-optimum-value{background:var(--cta)}\n.tabs{gap:.15em;border-bottom:1px solid var(--line);margin:.55em 0 .9em;justify-content:space-between;font-size:.94em}.tabs button{padding:.52em .55em;border-radius:.2em .2em 0 0}.tabs .on{box-shadow:inset 0 -3px var(--cta)}\n.plot{display:block;width:100%;height:auto;color:var(--ink);touch-action:pan-y;cursor:crosshair}.plot text{fill:currentColor;font:18px Arial}.plot .axis{font-weight:bold}.plot .tick{font-size:15px}.plot .stamp{fill:white;font-weight:bold}.plot:focus{outline-offset:0}\nfooter{padding:.56em .85em;margin-top:1em;gap:.94em}footer strong{font-size:1.12em}footer small{margin-left:auto}\nsummary{cursor:pointer;font-weight:bold}details{padding:.65em;border-bottom:1px solid var(--line)}details[open] summary{margin-bottom:.55em}\n.shade{position:absolute;inset:0;display:grid;justify-items:center;align-items:start;background:#111b305e;z-index:4;padding:6cqw 1em 1em}.modal{width:min(100%,36em);padding:1.1em;box-shadow:0 8px 40px #10183033}.drawer{justify-items:end;padding:0}.drawer .modal{min-height:100%;width:min(100%,28em);border-radius:0}\n.center{text-align:center;padding:3em 1em;max-width:44em;margin:auto}.center h1{font-size:2em}\nlabel{display:inline-flex;align-items:center;gap:.42em}input[type=checkbox]{accent-color:var(--cta);width:1em;height:1em}\nhr{border:0;border-bottom:1px solid var(--line);width:100%;margin:.3em 0}\npre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92em}progress{width:100%;accent-color:var(--cta)}\n@container(max-width:1120px){header{gap:.45em}nav{font-size:1em}nav button{padding:.5em}.strip{font-size:1em;gap:.55em}.split{gap:.7em}.stats{gap:.25em}.tag{font-size:.9em}.brand{font-size:1.6em}}\n@container(max-width:930px){.split{grid-template-columns:minmax(0,1fr)}nav{order:3;flex-basis:100%}header{justify-content:space-between}.strip{font-size:.92em}.strip span+span,footer span+span{padding-left:.5em}aside .cta:last-child{width:auto}.app{padding:.4em}.row{gap:.45em}footer{gap:.6em}.modal{max-width:100%}.shade{grid-template-columns:minmax(0,1fr)}}\n@container(max-width:560px){h1,h2{font-size:1.32em}.tools,nav{font-size:.9em}.plot{min-width:620px}.plotbox{overflow:auto}.strip{padding:.6em;gap:.4em}.tabs{justify-content:flex-start}.stats{gap:.35em}.app{font-size:14px}.shade{padding:1em .3em}footer small{margin:0}.scroll{max-height:25em}article,aside{padding:.65em}.modal{width:100%}}\n.app{--cta:#007935;--blue:#0656ca;--amber:#884700;--red:#b81632;--line:#cbd6df;--soft:#f4f8fa;font-size:clamp(14px,1.08cqw,18px);padding:.45em .8em .85em;text-align:left;letter-spacing:normal}\n.app.dark{--cta:#08743a;--blue:#82bdff;--amber:#ffc26b;--red:#ff929a;--line:#394957;--soft:#192534}\nheader{padding:.1em 0 .58em}\n.strip{margin-bottom:0;font-size:1.04em;border-radius:.42em}\n.strip:empty{display:none}\n.context{display:flex;align-items:baseline;gap:.66em;flex-wrap:wrap;font-size:.95em;color:var(--muted);padding:.67em .22em;line-height:1.28}\n.context strong{font-weight:750;color:var(--green);border-left:4px solid var(--cta);padding-left:.6em}\n.context em{font-size:.92em;font-style:normal;font-weight:700;color:var(--amber);margin-left:auto;background:var(--gold);padding:.18em .65em;border-radius:1em}\n.modal .context{background:var(--soft);border-radius:.3em;padding:.75em}\nmain>.context+*{margin-top:0}\narticle,aside,footer{box-shadow:0 1px 3px #1839600c;border-radius:.46em}\naside{background:linear-gradient(180deg,color-mix(in srgb,var(--active) 27%,var(--paper)),var(--paper) 7em)}\nth{background:var(--soft);color:var(--muted);font-size:.93em}\ntbody tr:nth-child(even):not(.selected):not(:hover){background:color-mix(in srgb,var(--soft) 64%,var(--paper))}\ntd,th{padding:.46em .58em}\nmain .split{gap:1em}\n.scroll:focus-visible{outline-offset:-3px}\n.app>.tools{padding:.75em 0;border-top:1px solid var(--line)}\n.center{padding:3em 2em;margin:2.5em auto}\n.center .cta{margin-top:1em}\n@container(max-width:930px){.app{padding:.45em}.context{gap:.4em}.context em{margin-left:0}.center{padding:1.4em .8em}.strip{font-size:.92em}}\n.app table{font:16px/normal Arial,Helvetica,sans-serif;color:#000}\n.app.dark table{color:var(--ink)}\n.center>svg{vertical-align:bottom}\narticle>small:not(:has(+button)){display:block;margin-top:0}\n.app:is([data-screen=\"36\"],[data-screen=\"39\"]){\n --u:clamp(.72px,.06306cqw,1.14px);\n font-size:calc(20 * var(--u));padding:0 .6cqw .7em;\n & header{padding:0 .15em;min-height:2.9em;gap:.8em}\n & .brand{font-size:2em;letter-spacing:-.05em}\n & nav{justify-content:space-evenly;gap:0;font-size:1.14em}\n & nav button{padding:.37em .57em}\n & header .tools{gap:.42em}\n & header .tools button{padding:.4em .5em;font-size:.95em}\n & .strip{min-height:1.9em;padding:.26em 1.15em;font-size:1.16em;margin-top:.31em;gap:1em}\n & .strip .now{padding:.08em .6em}\n & footer{margin:.98em 0 1em;min-height:2.85em;font-size:1.1em;padding:.46em .8em;gap:1.1em}\n & footer span{font-weight:bold}\n & footer small,&:has(.chip[data-go=\"42\"]) footer [data-go=\"42\"]{display:none}\n & h1,& h2,& h3,& .brand{-webkit-text-stroke:.025em;letter-spacing:-.04em}\n & .thresholds{display:flex;align-items:center;gap:1.28em;font-size:1.14em}\n & .thresholds strong+strong{border-left:2px solid var(--ink);padding-left:1.4em}\n & .thresholds strong{line-height:1}\n}\n.reportHead{display:flex;align-items:center;justify-content:space-between;gap:.5em;flex-wrap:wrap;margin-top:1em;border-top:1px solid var(--line);border-radius:.5em;padding:.35em .5em;min-height:3.25em}\n.reportHead h1{font-size:2.2em;margin:0}\n.reportHead .tabs{margin:0;border:0;gap:1.35em;font-size:1.15em}\n.reportHead .tabs button{padding:.42em .8em;border-radius:.32em;box-shadow:none}\n.reportHead .tabs .on{background:var(--active)}\n.reportHead .tabs button+button{position:relative}\n.reportHead .tabs button+button:before{content:\"\";position:absolute;left:-.7em;height:1em;border-left:2px solid var(--muted)}\n.reportHead select{font-size:1.1em}\n.reportGrid{display:grid;grid-template-columns:minmax(0,2.067fr) minmax(0,1fr);gap:.65em;margin-top:.55em;line-height:1.24}\n.reportGrid article{padding:.7em .88em}\n.reportBody{display:flex;flex-direction:column;gap:.8em;font-size:1.08em}\n.reportBody>*+*,.reportSide article>*+*{margin:0}\n.reportBody h2{display:inline-block;font-size:1.86em;margin:0 .3em .1em 0}\n.reportBody .chip{border:none;display:inline-block;vertical-align:.28em;color:var(--amber);background:var(--gold);padding:.15em .55em;border-radius:.36em}\n.reportBody>div:first-child{font-weight:600}\n.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em}\n.tiles>div,.fileBox,.reportBody .scroll{border:1px solid var(--line);border-radius:.45em}\n.tiles>div{padding:.55em .7em;font-weight:700;background:linear-gradient(120deg,var(--paper),var(--soft))}\n.tiles strong{display:block;font-size:1.85em;line-height:1.15;letter-spacing:-.03em}\n.tiles .blue{color:var(--blue)}.tiles .muted{color:var(--muted)}\n.reportBody .scroll{max-height:12em;min-height:4.36em}\n.reportBody .scroll table{font-size:1em}\n.reportBody .scroll th,.reportBody .scroll td{height:2.1em}\n.reportBody th,.reportBody td{padding:.38em .7em;font-weight:700;font-size:1em;color:var(--ink)}\n.reportBody th{background:var(--paper)}\n.reportBody th button{color:inherit;padding:0}\n.reportBody tbody tr:first-child{background:var(--active)}\n.reportBody td button{padding:0}\n.fileBox{padding:.6em;flex:1;display:flex;flex-direction:column;min-width:0}\n.fileBox h3{display:flex;gap:.55em;align-items:center;flex-wrap:wrap;font-size:1.32em}\n.fileBox h3 small{font-size:.77em;font-weight:500;letter-spacing:0;-webkit-text-stroke:0}\n.fileBox pre{flex:auto;margin:0;padding:.4em 1.1em;white-space:pre-wrap;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:.52em;font:bold .94em/1.17 monospace;height:11.2em;tab-size:2}\n.reportSide{display:grid;grid-template-rows:auto auto 1fr auto;gap:.68em;min-width:0}\n.reportSide article{display:flex;flex-direction:column;justify-content:space-between;gap:.31em;font-weight:500}\n.reportSide h2{font-size:1.71em;margin:0}\n.reportSide .thresholds{padding:.2em .5em}\n.reportSide ul{padding:0;list-style:none;line-height:1.48}\n.reportSide li:before{content:\"✓\";color:var(--cta);font-weight:bold;margin-right:.65em}\n.reportSide .warning{background:var(--gold);color:var(--amber);font-weight:bold;font-size:.91em;letter-spacing:-.02em;border-radius:.33em;padding:.48em .5em}\n.reportSide .link{align-self:start;padding:0;font-size:1.1em}\n.reportSide .cta{display:flex;align-items:center;justify-content:center;gap:.55em;font-size:1.47em;padding:.41em .55em}\n.reportSide article:last-child{padding-bottom:1em}\n.app[data-screen=\"39\"]{\n & .shade{margin:0;padding:8.25cqw .5em 1em;background:#1a203952;grid-template-columns:minmax(0,1fr)}\n & .modal{width:min(100%,39.4em);padding:1em 1.36em 1.13em;border-radius:.65em;line-height:1.23;box-shadow:0 .32em 1em #10183035}\n & .modal h2{font-size:2.04em}\n & .modal h3{font-size:1.52em;margin-bottom:.31em}\n & .modal [data-act=\"back\"]{font-size:1.35em;border:0;padding:.15em}\n & .modal section{margin-top:.8em}\n & .modal section+section{padding-top:.72em;border-top:1px solid var(--line)}\n & .modal p{margin:.5em 0 0;font-size:.92em;line-height:1.25}\n & .explain{display:flex;align-items:center;gap:1em;font-size:.95em;padding:0 .45em}\n & .explain:before{content:\"ⓘ\";font:bold 1.35em/1 Arial;color:var(--muted)}\n & .setting{display:grid;grid-template-columns:34% minmax(0,1fr);align-items:center;font-size:1.1em}\n & .setting>strong{padding-left:.42em}\n & .setting+.setting,& .explain+.setting{margin-top:.51em}\n & [role=\"group\"]{display:flex}\n & .setting label{display:block;position:relative;cursor:pointer;flex:1;min-width:0}\n & .setting input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}\n & .setting span{display:block;padding:.25em .15em;text-align:center;border:1px solid var(--line);font-weight:bold}\n & .setting label:first-child span{border-radius:.3em 0 0 .3em}\n & .setting label:last-child span{border-radius:0 .3em .3em 0}\n & .setting input:checked+span{background:var(--active);border-color:var(--cta);border-radius:.3em;box-shadow:inset 0 0 0 1px var(--cta)}\n & .setting input:focus-visible+span{outline:3px solid var(--blue);outline-offset:1px}\n & .thresholds{background:var(--active);color:var(--green);padding:.41em .72em;border-radius:.33em;margin-top:.51em}\n & .thresholds:after{content:\"per minute\";margin-left:auto;color:var(--ink);font-size:.86em}\n & .modal section .row{margin-top:.79em}\n & .modal section button{min-width:7.6em;font-size:1.12em;padding:.4em 1em}\n}\n@container(max-width:1300px){\n .app:is([data-screen=\"36\"],[data-screen=\"39\"]) header{flex-wrap:wrap}\n .app:is([data-screen=\"36\"],[data-screen=\"39\"]) nav{order:3;flex-basis:100%}\n .app:is([data-screen=\"36\"],[data-screen=\"39\"]) header .tools{margin-left:auto}\n}\n@container(max-width:1020px){\n .reportGrid{grid-template-columns:minmax(0,1fr)}\n .reportHead .tabs{order:3;width:100%;justify-content:start;gap:.3em;flex-wrap:wrap}\n .reportHead .tabs button{padding:.4em}\n .reportHead .tabs button+button:before{display:none}\n .app:is([data-screen=\"36\"],[data-screen=\"39\"]) .strip{gap:.5em;padding:.5em;font-size:1em}\n .app:is([data-screen=\"36\"],[data-screen=\"39\"]) .thresholds{gap:.6em}\n .app:is([data-screen=\"36\"],[data-screen=\"39\"]) .thresholds strong+strong{padding-left:.6em}\n}\n@container(max-width:650px){\n .app[data-screen=\"39\"] .shade{padding:.5em .3em;position:relative;min-height:100vh;align-items:center}\n .app[data-screen=\"39\"] main>[inert]{display:none}\n .app[data-screen=\"39\"] .modal{padding:.85em}\n .app[data-screen=\"39\"] .setting{grid-template-columns:1fr;gap:.4em}\n .app[data-screen=\"39\"] .setting>strong{padding:0}\n .app[data-screen=\"39\"] .setting span{font-size:.88em;padding:.8em .05em}\n .app[data-screen=\"39\"] .thresholds{flex-wrap:wrap;font-size:.95em}\n .app[data-screen=\"39\"] .modal section button{font-size:1em;min-width:0;padding:.7em}\n .tiles{grid-template-columns:1fr 1fr}\n .reportBody{font-size:1em}\n .reportBody h2,.reportHead h1{font-size:1.6em}\n .reportGrid article{padding:.7em}\n .reportSide .thresholds{flex-wrap:wrap}\n}\n.app.dark {\n  --paper:#101112;\n  --soft:#1a1c1e;\n  --line:#303337;\n  --ink:#f3f5f6;\n  --muted:#aeb5bc;\n  --green:#64eba5;\n  --active:#0c3023;\n  --cta:#087440;\n  --blue:#79b7ff;\n  --sky:#10263e;\n  --amber:#ffc062;\n  --gold:#32230e;\n  --red:#ff8793;\n  --rose:#391920;\n  background:#000;\n  accent-color:var(--green);\n  scrollbar-color:#53585d var(--paper);\n}\n.app.dark :is(article,aside,footer,.panel) {box-shadow:none}\n.app.dark aside {border-top-color:var(--green);background:linear-gradient(#10221b,var(--paper) 9em)}\n.app.dark th {color:var(--muted)}\n.app.dark :is(button,input,select):not(.cta):not(:disabled):hover {border-color:var(--green)}\n.app.dark .cta {background:#51e69a;color:#001c0f;border-color:#51e69a}\n.app.dark .cta:hover {background:#81f1b6;color:#001c0f}\n.app.dark :focus-visible {outline:2px solid var(--blue);outline-offset:2px}\n.app.dark [data-remove] {color:var(--red)!important}\n.app.dark .plot [stroke=\"#00964a\"] {stroke:var(--green)}\n.app.dark .plot [fill=\"#00883e\"] {fill:var(--cta)}\n.app.dark[data-screen] .shade {background:rgb(0 0 0 / 72%)}\n.app.dark[data-screen] .modal {background:#151719;border-color:#414549;box-shadow:0 18px 68px #000b}\n.app.dark .setting input:checked+span {border-color:var(--green);color:var(--green)}\n</style><div class=\"app\"><header></header><div class=\"strip\"></div><main tabindex=\"-1\"></main><div data-foot></div>\n<div class=\"tools\" style=\"margin-top:.7em\"><button type=\"button\" data-refresh>Read sources</button>\n<label><input type=\"checkbox\" data-php>PHP samples</label>\n<label><input type=\"checkbox\" data-wp disabled>WordPress traces</label>\n<label><input type=\"checkbox\" data-db>Database slow log</label>\n<button type=\"button\" data-act=\"back\">← Back</button>\n<span role=\"status\" aria-live=\"polite\"></span><small style=\"margin-left:auto\"><div>Interface build 0.9.3</div></small>\n</div><details data-maintenance style=\"margin-top:20px;border-top:1px solid #8885;padding-top:12px\">\n    <summary style=\"cursor:pointer\">Installation and recovery</summary>\n    <p>To roll back, import the verified 0.9.2 ZIP over this installation. A panel-only restart may be needed. Keep a restorable snapshot and avoid concurrent imports.</p>\n    <p>Local removal asks aaPanel to delete the SitePeek directory. The uninstall hook only removes a verified copy of its icon. Do not store custom files in this directory.</p>\n    <label>Type <strong>sitepeek</strong> to confirm\n      <input data-confirm type=\"text\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"8\" style=\"border:1px solid #8888;padding:5px;width:110px;background:transparent;color:inherit\">\n    </label>\n    <button data-remove type=\"button\" disabled style=\"padding:6px 12px;color:#b94336;background:transparent;border:1px solid currentColor;border-radius:6px\">Remove SitePeek locally</button>\n    <p data-result role=\"alert\"></p>\n  </details>\n</div>";
+const app=$(".app"), main=$("main"), status=$("[role=status]"), button=$("[data-refresh]");
+const php=$("[data-php]"),wp=$("[data-wp]"),db=$("[data-db]"),options=[php,wp,db];
+const titles="|Overview|Selected interval|Findings|Diagnosis|Compare periods|Resource explorer|Websites|Website summary|Website resources|Website traffic|PHP slow requests|WordPress components|Database context|HTTP errors|Website timeline|Source coverage|Incidents|Incident investigation|Timeline|Compare websites|Live|PHP-FPM pool|Workers · Details|Live · LSAPI applications|Diagnostic session|Session results|Inspectors|Traffic inspector|PHP inspector|WordPress inspector|Database inspector|Error inspector|Sources|Source detail|Shared source and ownership|Report preview|Time range|Website filters|Display preferences|Loading and first read|No results|Partial results|Access denied|Build mismatch|Session interrupted|Impact|Evidence|Possible causes|Recommendations|Technical details|Related incidents|HTTP status|Metric explanation|Traffic history".split("|");
+const tabs=[1,7,17,21,27,33],caseTabs=[4,46,19,47,48,49,50,51],webTabs=[8,9,10,11,12,13,14,15,16];
+const short={8:"Summary",9:"Resources",10:"Traffic",11:"PHP",12:"WordPress",13:"Database",14:"Errors",15:"Timeline",16:"Sources",20:"Compare",22:"PHP-FPM",23:"Workers",24:"LSAPI",25:"Session",26:"Results",28:"Traffic",29:"PHP",30:"WordPress",31:"Database",32:"Errors",34:"Details",35:"Ownership",36:"Report"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clean=v=>JSON.parse(JSON.stringify(v),(k,x)=>typeof x==="string"?esc(x):x);
+let data=null,id=40,site="",point=0,range=60,zone="UTC",sortKey=1,desc=true;
+let query="",stack="",quality="",findType="",only=false,worker=0,poolIndex=0,compare="",code=502,metric="Slow PHP",page=0;
+let reading=false,error="",history=[],session=[],capture=false;
+const pl={"Language and theme follow aaPanel.":"Język i motyw pochodzą z aaPanel.","Restore defaults":"Przywróć domyślne",Overview:"Przegląd",Websites:"Witryny",Incidents:"Incydenty",Live:"Na żywo",Inspectors:"Inspektory",Sources:"Źródła",Refresh:"Odśwież",Back:"Wstecz",Traffic:"Ruch",Errors:"Błędy",Summary:"Podsumowanie",Settings:"Ustawienia",Filters:"Filtry",Apply:"Zastosuj",Search:"Szukaj","Time range":"Zakres czasu","View sources":"Zobacz źródła","Source coverage":"Pokrycie źródeł","Display preferences":"Ustawienia widoku","Run check":"Sprawdź","Last":"Ostatnie","Website":"Witryna","Server":"Serwer","Diagnosis":"Diagnoza","View diagnosis":"Zobacz diagnozę","Findings":"Obserwacje","Report":"Raport","Timeline":"Oś czasu"};
+const panelRoot=document.documentElement;
+const browserTheme=matchMedia("(prefers-color-scheme:dark)");
+function panelLocale(){
+ const code=typeof window.lang==="string"&&window.lang.trim()?window.lang:panelRoot.lang;
+ const key=(code||"en").trim().toLowerCase().split(/[-_]/)[0];
+ const aliases={cht:"zh-TW",fra:"fr",ind:"id",kor:"ko",spa:"es",tur:"tr",vie:"vi",pol:"pl"};
+ if(Object.hasOwn(aliases,key))return aliases[key];
+ return /^[a-z]{2}$/.test(key)&&Intl.NumberFormat.supportedLocalesOf(key).length?key:"en"
+}
+let locale=panelLocale();
+function bootTheme(){
+ const source=window.vite_public_panel_theme;
+ if(!source)return null;
+ try{
+  const config=typeof source==="string"?JSON.parse(source.replace(/&#39;|&#34;|&quot;/g,'"').replace(/True/g,"true").replace(/False/g,"false")):source;
+  const preset=config?.theme?.preset;
+  if(preset==="auto")return null;
+  if(preset==="dark"||preset==="light")return preset
+ }catch{}
+ // aaPanel's base stylesheet is light without a mode attribute.
+ return "light"
+}
+function syncTheme(){
+ const mode=panelRoot.getAttribute("theme-mode")||panelRoot.dataset.theme;
+ const explicit=mode==="dark"||mode==="light"?mode:
+  panelRoot.classList.contains("dark")?"dark":panelRoot.classList.contains("light")?"light":bootTheme();
+ app.classList.toggle("dark",explicit?explicit==="dark":browserTheme.matches)
+}
+function syncLocale(){
+ const next=panelLocale();
+ if(locale!==next&&!active&&!reading&&host.isConnected){locale=next;render()}
+}
+const panelObserver=new MutationObserver(()=>{syncTheme();syncLocale()});
+panelObserver.observe(panelRoot,{attributes:true,attributeFilter:["class","theme-mode","data-theme","lang"]});
+browserTheme.addEventListener("change",syncTheme);
+const navKeys=["Overview","Websites","Incidents","Live","Inspectors","Sources","Settings","Refresh","Apply","Restore defaults","Display preferences","Time zone","Run check"];
+const navLabels={
+ de:"Übersicht|Websites|Vorfälle|Live|Analyse|Quellen|Einstellungen|Aktualisieren|Übernehmen|Zurücksetzen|Anzeige|Zeitzone|Prüfen",
+ fr:"Aperçu|Sites|Incidents|Direct|Inspecteurs|Sources|Paramètres|Actualiser|Appliquer|Réinitialiser|Affichage|Fuseau horaire|Vérifier",
+ es:"Resumen|Sitios|Incidentes|En vivo|Inspectores|Fuentes|Ajustes|Actualizar|Aplicar|Restablecer|Pantalla|Zona horaria|Verificar",
+ pt:"Visão geral|Sites|Incidentes|Ao vivo|Inspetores|Fontes|Definições|Atualizar|Aplicar|Repor padrões|Visualização|Fuso horário|Verificar",
+ vi:"Tổng quan|Trang web|Sự cố|Trực tiếp|Kiểm tra|Nguồn|Cài đặt|Làm mới|Áp dụng|Khôi phục mặc định|Hiển thị|Múi giờ|Kiểm tra",
+ id:"Ringkasan|Situs|Insiden|Langsung|Pemeriksa|Sumber|Pengaturan|Muat ulang|Terapkan|Pulihkan bawaan|Tampilan|Zona waktu|Periksa",
+ ru:"Обзор|Сайты|Инциденты|Онлайн|Анализ|Источники|Настройки|Обновить|Применить|Сбросить|Отображение|Часовой пояс|Проверить",
+ ko:"개요|웹사이트|사건|실시간|검사|소스|설정|새로고침|적용|기본값 복원|표시 설정|시간대|검사 실행",
+ uk:"Огляд|Сайти|Інциденти|Наживо|Аналіз|Джерела|Налаштування|Оновити|Застосувати|Скинути|Вигляд|Часовий пояс|Перевірити",
+ it:"Panoramica|Siti|Incidenti|In diretta|Analisi|Fonti|Impostazioni|Aggiorna|Applica|Ripristina|Visualizzazione|Fuso orario|Verifica",
+ tr:"Genel bakış|Siteler|Olaylar|Canlı|İnceleme|Kaynaklar|Ayarlar|Yenile|Uygula|Varsayılanlara dön|Görünüm|Saat dilimi|Kontrol et",
+ zh:"概览|网站|事件|实时|检查器|来源|设置|刷新|应用|恢复默认值|显示设置|时区|检查",
+ "zh-TW":"概覽|網站|事件|即時|檢查器|來源|設定|重新整理|套用|還原預設值|顯示設定|時區|檢查",
+ fa:"نمای کلی|وب‌سایت‌ها|رخدادها|زنده|بازرسی|منابع|تنظیمات|تازه‌سازی|اعمال|بازنشانی|نمایش|منطقه زمانی|بررسی",
+ ar:"نظرة عامة|المواقع|الحوادث|مباشر|الفحص|المصادر|الإعدادات|تحديث|تطبيق|استعادة الإعدادات|العرض|المنطقة الزمنية|فحص",
+ lo:"ພາບລວມ|ເວັບໄຊ|ເຫດການ|ສົດ|ກວດສອບ|ແຫຼ່ງຂໍ້ມູນ|ຕັ້ງຄ່າ|ໂຫຼດຄືນ|ນຳໃຊ້|ຄືນຄ່າເດີມ|ການສະແດງ|ເຂດເວລາ|ກວດສອບ"
+};
+const translations={pl};
+for(const [key,line] of Object.entries(navLabels)){
+ const words=line.split("|");
+ translations[key]=Object.fromEntries(navKeys.map((k,i)=>[k,words[i]]))
+}
+const tr=t=>Object.hasOwn(translations[locale]||{},t)?translations[locale][t]:t;
+
+const fmt=n=>n==null?"—":Number(n).toLocaleString(locale,{maximumFractionDigits:2});
+const clock=t=>!t?"—":new Date(t*1000).toLocaleTimeString(locale==="en"?"en-GB":locale,{hour:"2-digit",minute:"2-digit",...(zone==="UTC"?{timeZone:"UTC"}:{})});
+const date=t=>new Date(t*1000).toLocaleDateString(locale==="en"?"en-GB":locale,{day:"numeric",month:"short",...(zone==="UTC"?{timeZone:"UTC"}:{})});
+const num=(n,c="")=>'<b class="'+c+'">'+fmt(n)+'</b>';
+const go=(n,t=titles[n],c="link",extra="")=>'<button type="button" class="'+c+'" data-go="'+n+'" '+extra+'>'+tr(t)+'</button>';
+const act=(k,t,c="",val="")=>'<button type="button" class="'+c+'" data-act="'+k+'" data-val="'+esc(val)+'">'+tr(t)+'</button>';
+const cta=(n,t=titles[n])=>go(n,tr(t)+" →","cta");
+const row=(...a)=>'<div class="row">'+a.join("")+'</div>';
+const tools=(...a)=>'<div class="tools">'+a.join("")+'</div>';
+const note=(s,c="mint")=>'<div class="note '+c+'">'+s+'</div>';
+const card=(t,body)=>'<article>'+(t?'<h2>'+tr(t)+'</h2>':"")+body+'</article>';
+const side=(t,body,n,label)=>'<aside><h2>'+tr(t)+'</h2>'+body+(n?cta(n,label):"")+'</aside>';
+const split=(a,b,c="")=>'<div class="split '+c+'">'+a+b+'</div>';
+const kpi=(n,t)=>'<div class="kpi"><strong>'+fmt(n)+'</strong><b>'+t+'</b></div>';
+const para=(t,v)=>'<p><b class="good">'+t+'</b><br>'+v+'</p>';
+const empty=(msg="No observations in this sample.")=>note(msg,"gold");
+const tbl=(head,rows,emptyText)=>rows.length?'<div class="scroll" tabindex="0"><table><thead><tr>'+head.map(t=>'<th>'+tr(t)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.selected?"selected":"")+'">'+r.map(x=>'<td>'+(x??"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>':empty(emptyText);
+const pair=rows=>tbl(["Measure","Observation"],rows);
+const menu=(key,label,values,current)=>'<select aria-label="'+label+'" data-select="'+key+'">'+values.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return '<option value="'+esc(v)+'" '+(String(current)===String(v)?"selected":"")+'>'+tr(t)+'</option>'}).join("")+'</select>';
+const bar=(n,max)=>n==null?"—":'<meter min="0" max="'+Math.max(1,max)+'" value="'+n+'"></meter>'+fmt(n);
+const nav=ids=>'<div class="tabs">'+ids.map(n=>go(n,short[n]||titles[n],n===id?"on":"")).join("")+'</div>';
+const sum=(a,f)=>a.reduce((n,x)=>n+(f(x)||0),0);
+const all=()=>data?.sites||[], current=()=>all().find(s=>s.site===site)||all()[0];
+const pools=()=>data?.pools||[],pool=()=>pools()[poolIndex]||pools()[0];
+const end=()=>Math.floor((data?.as_of||0)/60)*60;
+const start=()=>end()-60*(range-1);
+const series=s=>(data?.series[s.site]||[]).filter(r=>r[0]>=start());
+const events=()=> (data?.incidents.events||[]).map(e=>({...e,minutes:e.minutes.filter(m=>m.utc>=start())})).filter(e=>e.minutes.length);
+const hits=s=>events().filter(e=>e.site===s.site);
+const byName=(s,n=8,t=s.site)=>go(n,t,"link",'data-site="'+s.site+'"');
+const jump=(e,n=18,t="Investigate →")=>go(n,t,"link",'data-site="'+e.site+'" data-time="'+e.minutes[0].utc+'"');
+const choose=()=>menu("site","Website",all().map(s=>s.site),site);
+const stackName=s=>({nginx:"Nginx",apache:"Apache",openlitespeed:"OpenLiteSpeed"})[s.stack]||s.stack;
+
+function count(s,k,a=series(s)){
+ const n=sum(a,p=>p[k]);
+ if(k===4)return n||null;
+ return n|| (a.some(p=>p[1])?0:null);
+}
+function total(ss,k){
+ const nums=ss.map(s=>count(s,k)).filter(x=>x!=null);
+ return nums.length?sum(nums,x=>x):null
+}
+function points(ss){
+ const rows=new Map();
+ for(const s of ss)for(const r of series(s)){
+  if(!rows.has(r[0]))rows.set(r[0],[r[0],0,0,0,0]);
+  for(let k=1;k<=4;k++)rows.get(r[0])[k]+=r[k];
+ }
+ return [...rows.values()].sort((a,b)=>a[0]-b[0])
+}
+const badge=(name,n,c="")=>act("metric",name+" ⓘ <b>"+fmt(n)+"</b>","tag "+c,name);
+const stats=ss=>'<div class="stats">'+badge("HTTP",total(ss,1))+badge("Slow PHP",total(ss,4),"gold")+badge("HTTP 5xx",total(ss,2),"rose")+'</div>';
+function plot(ss){
+ const rows=points(ss), x=t=>161+(t-start())/(60*(range-1))*877;
+ let g='<defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#3489ff" stop-opacity=".5"/><stop offset="1" stop-color="#3489ff" stop-opacity=".05"/></linearGradient></defs>';
+ const txt=(a,b,v,c="axis",anchor="start")=>'<text x="'+a+'" y="'+b+'" text-anchor="'+anchor+'" class="'+c+'">'+v+'</text>';
+ for(const [k,base,h,title,sub] of [[1,137,94,"HTTP","requests"],[4,218,58,"Slow PHP","traces"],[2,289,50,"HTTP 5xx","events"]]){
+  const max=Math.max(1,...rows.map(r=>r[k])),w=Math.min(14,650/range);
+  g+=txt(4,base-h*.58,title)+txt(4,base-h*.58+21,sub);
+  for(const z of [0,.5,1]){
+   const y=base-z*h;
+   g+='<path d="M160 '+y+'H1040" stroke="var(--line)"/>'+txt(150,y+5,fmt(max*z),"tick","end");
+  }
+  let prev=null;
+  for(const r of rows){
+   const a=x(r[0]),b=base-r[k]/max*h;
+   if(k===1&&r[k]){
+    if(prev&&r[0]-prev[0]===60)g+='<path fill="url(#wash)" d="M'+prev[1]+' '+base+'V'+prev[2]+'L'+a+' '+b+'V'+base+'Z"/><path d="M'+prev[1]+' '+prev[2]+'L'+a+' '+b+'" stroke="var(--blue)" stroke-width="3"/>';
+    else g+='<rect x="'+(a-w/2)+'" y="'+b+'" width="'+w+'" height="'+(base-b)+'" fill="var(--blue)"/>';
+    prev=[r[0],a,b]
+   }else if(r[k])g+=k===4?'<rect x="'+(a-w/2)+'" y="'+b+'" width="'+w+'" height="'+(base-b)+'" fill="#ef9800"/>':'<circle cx="'+a+'" cy="'+b+'" r="4" fill="var(--red)"/>';
+  }
+ }
+ for(let i=0;i<7;i++){const t=start()+60*Math.round((range-1)*i/6);g+=txt(x(t),316,clock(t),"tick","middle")}
+ const a=x(point),pos=Math.max(213,Math.min(990,a));
+ g+='<path d="M'+a+' 28V291" stroke="#00964a" stroke-width="2"/><rect x="'+(pos-53)+'" width="106" height="29" rx="6" fill="#00883e"/>'+txt(pos,21,clock(point)+" "+zone,"stamp","middle");
+ return '<div class="plotbox"><svg class="plot" viewBox="0 0 1080 330" role="slider" aria-label="Inspect minute" aria-valuemin="1" aria-valuemax="'+range+'" aria-valuenow="'+(1+(point-start())/60)+'" aria-valuetext="'+clock(point)+'" tabindex="0">'+g+'</svg></div>'
+}
+function activity(ss,t="Activity"){
+ return card("",row('<h2>'+t+' · '+tr("Last")+' '+range+' min</h2>',stats(ss))+plot(ss))
+}
+function ranking(ss,limit=5){
+ const key=s=>[s.site,count(s,1),count(s,4),count(s,2),s.php?.samples,s.php?.max_us][sortKey];
+ const rows=[...ss].sort((a,b)=>key(a)==null?Number(key(b)!=null):key(b)==null?-1:(desc?-1:1)*(sortKey?key(a)-key(b):key(a).localeCompare(key(b),undefined,{numeric:true})));
+ const max=Math.max(1,...rows.map(r=>r.php?.samples||0));
+ const head=(k,t)=>act("sort",tr(t)+' <i>'+(k===sortKey?(desc?"↓":"↑"):"↕")+'</i>',"link",k);
+ const offset=limit===25?page*limit:0;
+ return tbl([head(0,"Website"),"Server",head(1,"HTTP"),head(2,"Slow PHP"),head(3,"5xx"),head(4,"FPM samples"),head(5,"Longest idle sample")],
+ rows.slice(offset,offset+limit).map(s=>Object.assign([byName(s),stackName(s),num(count(s,1),"blue"),num(count(s,4),"amber"),num(count(s,2),"red"),bar(s.php?.samples,max),s.php?.max_us!=null?fmt(s.php.max_us/1000)+" ms":"—"],{selected:s.site===site})),"No matching sites. Check website filters.")+
+ (rows.length>limit?row(limit===25?tools(act("prev","‹"),(page+1)+" / "+Math.ceil(rows.length/limit),act("next","›")):go(7,"All websites ("+rows.length+") →"),'<small>Only observed records. Proxy and origin counts can overlap.</small>'):"")
+}
+function scope(){
+ const db=data.database,partial=all().filter(s=>s.traffic.state==="partial").length;
+ return '<footer data-sources><strong>'+tr("Source coverage")+'</strong><span>HTTP logs '+num(data.incidents.http_sites,"good")+'/'+all().length+'</span><span>PHP traces '+(data.pools?num(all().filter(s=>s.php?.traces).length,"amber")+'/'+all().length:"off")+'</span><span>SQL <b class="'+(db?.state==="unavailable"?"red":"good")+'">'+(db?.state||"off")+'</b></span>'+go(33,"View sources")+(partial?go(42,partial+" partial"):"")+'<small>'+date(point)+' · '+clock(data.as_of)+' '+zone+'</small></footer>'
+}
+function diagnosis(s){
+ const m=series(s).find(r=>r[0]===point), e=hits(s).find(e=>e.minutes.some(m=>m.utc===point));
+ const text=m?.[4]?"slow PHP traces":m?.[2]?"server errors":m?.[3]?"client disconnects":"HTTP requests";
+ return side("Diagnosis",kpi(m?.[4]||m?.[2]||m?.[3]||m?.[1],text)+
+ '<b>'+byName(s)+' · '+clock(point)+' '+zone+'</b>'+para("Why it matters",m?.[4]?"Slow requests can occupy shared workers.":m?.[2]?"Requests failed at the server or gateway.":m?.[3]?"Clients closed the connection early.":m?"Request volume alone cannot establish overload.":"No records for this minute.")+
+ '<hr>'+para("First check",e?"Compare the same minute across sources.":"Check the available log window before drawing conclusions."),e?4:16,e?"View diagnosis":"View sources")
+}
+function overview(){
+ return split(activity(all()),diagnosis(current()))+card("Websites",ranking(all()))
+}
+function sourcesPage(ss){
+ return split(card("Source coverage",tbl(["Website","Server","HTTP","PHP","Binding","Details"],ss.map(s=>[byName(s),stackName(s),s.traffic.state,s.php?.mode||"off",s.binding,byName(s,34,"Inspect →")]))),side("First check",para("HTTP","Each file contributes up to 128 KiB from its end. Partial samples can cover less than an hour.")+para("PHP","Two status probes per eligible pool. Traces and idle samples are independent.")+para("Database",data.database?.state||"Optional slow log is off."),35,"Shared sources"))
+}
+  function reason(code) {
+    return ({
+      missing:"Source missing. Check the configured location and rotation.",
+      denied:"Access denied. Review service permissions without broadening access.",
+      timeout:"Read timed out. Check pool pressure before retrying.",
+      refused:"Connection refused. Check whether PHP-FPM is running.",
+      socket_identity:"Socket or peer identity could not be verified. Do not change ownership to force access.",
+      configuration:"Check for a single pool with a standard local listener and status path.",
+      budget:"Status read budget exhausted. Try again when the server is quieter.",
+      io:"Read failed. Check local service and file availability.",
+      unverified:"Source failed validation. Check format, size, links and rotation."
+    })[code] || "Source unavailable.";
+  }
+  const remove = root.querySelector("[data-remove]");
+  const confirmName = root.querySelector("[data-confirm]");
+  const outcome = root.querySelector("[data-result]");
+  let active;
+  function enableRemoval() {
+    remove.disabled = !!active || confirmName.disabled || confirmName.value !== "sitepeek";
+  }
+  async function uninstall() {
+    if (active || remove.disabled || !host.isConnected || confirmName.value !== "sitepeek") return;
+    confirmName.value = "";
+    remove.disabled = true;
+    if (!window.confirm("Remove SitePeek from this panel? This deletes the plugin directory. Use ZIP import instead for rollback.")) return;
+    const token = window.vite_public_request_token ||
+      document.getElementById("request_token_head")?.getAttribute("token")?.trim();
+    if (typeof token !== "string" || !token || token === "__APSESS_INVALID__") {
+      clear();
+      outcome.textContent = "Sign in again before removal.";
+      return;
+    }
+    const controller = new AbortController();
+    active = controller;
+    button.disabled = confirmName.disabled = true;
+    for (const input of options) input.disabled = true;
+    clear();
+    status.textContent = "Checking the installed files…";
+    outcome.textContent = "";
+    const timer = setTimeout(() => controller.abort(), 15000);
+    let submitted = false;
+    const send = async (url, body) => {
+      const result = await fetch(url, {
+        method:"POST", mode:"same-origin", credentials:"same-origin", redirect:"error",
+        signal:controller.signal, body, headers:{"x-http-token":token,
+          "X-DevKit-Version":version,"X-SitePeek-Check":"removal"}
+      });
+      if (!result.ok) throw Error();
+      return result.json();
+    };
+    try {
+      const checkResult = await send(infoURL);
+      if (active !== controller || !host.isConnected) return;
+      if (checkResult.ok !== true || checkResult.code !== "ready" ||
+          checkResult.backend_version !== version) throw Error();
+      submitted = true;
+      status.textContent = "Waiting for aaPanel…";
+      const result = await send("/plugin?action=unInstall", new URLSearchParams({name:"sitepeek",version}));
+      if (result.status !== true) throw Error();
+      status.textContent = "aaPanel reported successful removal.";
+      outcome.textContent = "Close this view and refresh the panel. Verify the plugin directory and icon are absent.";
+    } catch {
+      status.textContent = submitted ? "Removal status unknown." : "Removal blocked.";
+      outcome.textContent = submitted ? "Check the installation before taking further action. No automatic retry." :
+        "Check owner access, installed version, file ownership and unexpected files. Nothing was submitted for deletion.";
+    } finally {
+      clearTimeout(timer);
+      if (active === controller) {
+        active = null;
+        if (!submitted) {
+          button.disabled = confirmName.disabled = php.disabled = db.disabled = false;
+          wp.disabled = !php.checked;
+        }
+      }
+    }
+  }
+const headers=["Website","HTTP","Slow PHP","5xx","499"];
+const values=(s,a=series(s))=>[byName(s),num(count(s,1,a),"blue"),num(count(s,4,a),"amber"),num(count(s,2,a),"red"),num(count(s,3,a))];
+const found=()=>all().filter(s=>(!query||s.site.toLowerCase().includes(query.toLowerCase()))&&(!stack||s.stack===stack)&&(!quality||s.traffic.state===quality)&&(!only||hits(s).length));
+const counts=s=>Object.entries(s.traffic.statuses||{}).map(([k,v])=>[Number(k),v]).sort((a,b)=>b[1]-a[1]);
+const codes={400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",408:"Request Timeout",429:"Too Many Requests",499:"Client Closed Request",500:"Internal Server Error",502:"Bad Gateway",503:"Service Unavailable",504:"Gateway Timeout"};
+const advice={403:"Check the matching access rules and authentication state.",404:"Compare the requested route with the application routing rules.",429:"Review rate limits and caller frequency.",499:"Check client and proxy timeouts against backend response times.",500:"Check application exceptions at the same time.",502:"Check the upstream service and the gateway error log for connection or response failures.",503:"Check service availability, maintenance and pool limits.",504:"Compare gateway timeout settings with upstream execution time."};
+const sourceLabel=s=>({disabled:"Logging is disabled for this configuration.",unsupported:"Check the destination, format and number of active log directives.",shared:"More than one site refers to this log. Ownership is uncertain.",unverified:"No unique readable virtual host.",budget:"This read reached the file budget.",partial:"Only part of the log was read or parsed.",observed:"Complete records were found in the sampled window.","no observations":"No matching complete records."})[s.traffic.state]||reason(s.traffic.reason);
+const phpLabel=s=>s.php?.mode==="LSAPI"?"LSAPI is outside the PHP-FPM status protocol.":!s.php?"Enable PHP samples below and run a check.":s.php.mode==="unverified"?"No uniquely attributed worker or trace.": "Idle workers describe the last completed request, possibly outside this window.";
+function sql(){
+ const d=data.database;
+ return !d?empty("Enable Database slow log below and run a check."):d.state==="unavailable"?empty(reason(d.reason)):note("Server-wide · "+d.state+" · Last 60 minutes")+pair([["Slow records",fmt(d.records)],["Total duration",fmt(d.total_us/1000000)+" s"],["Longest",fmt(d.max_us/1000000)+" s"],["Lock time",fmt(d.lock_us/1000000)+" s"],["Rows examined",fmt(d.rows_examined)],["Rows sent",fmt(d.rows_sent)],["Rejected",fmt(d.rejected)]])
+}
+function siteSources(s){
+ return pair([["Virtual host",stackName(s)],["Panel state",s.state],["Domains",s.domains],["Binding",s.binding],["Document root",s.root],["HTTP",s.traffic.state],["Files read",s.traffic.files??"—"],["Skipped records",s.traffic.skipped??"—"],["Proxy directive",s.traffic.proxy_hint?"Detected":"Unconfirmed"],["PHP",s.php?.mode||"off"],["WordPress",s.wordpress?fmt(s.wordpress.matched)+" matched":"off"],["SQL · server",data.database?.state||"off"]])+para("HTTP",sourceLabel(s))+para("PHP",phpLabel(s))
+}
+function timeline(s){
+ return tbl(["Time · "+zone,"HTTP","Slow PHP","5xx","499","Inspect"],[...series(s)].reverse().map(r=>[clock(r[0]),fmt(r[1]||null),fmt(r[4]||null),fmt(r[1]?r[2]:null),fmt(r[1]?r[3]:null),go(19,"View minute","link",'data-time="'+r[0]+'" data-site="'+s.site+'"')]))
+}
+function incidentList(ss,filter=""){
+ const rows=events().filter(e=>ss.some(s=>s.site===e.site)).flatMap(e=>e.minutes.map(m=>[e,m])).filter(([e,m])=>!filter||m.signals.some(x=>filter==="PHP"?x==="slow":x!=="slow"));
+ return tbl(["Time","Website","Signal","HTTP","5xx","Slow PHP","Details"],rows.map(([e,m])=>[clock(m.utc),e.site,m.signals.join(" · "),fmt(m.requests),fmt(m.errors),fmt(m.slow),jump({...e,minutes:[m]},18,"Open →")]),"No thresholds crossed in the observed minutes.")+
+ '<small>'+data.incidents.total+' incident groups in the last hour. Up to 50 groups shown. A missing minute is not a zero.</small>'
+}
+function wpInfo(s){
+ const a=s.wordpress;
+ if(!a)return empty("Enable PHP and WordPress traces, then run a check.");
+ return tbl(["Component","Traces","Share of matched traces"],a.labels.map(x=>[x.label,fmt(x.traces),bar(x.traces,a.matched)+" / "+fmt(a.matched)]),"No indicators in the attributed tail. Installation status is unknown.")+para("How to read this","A trace can contain multiple components. Counts show presence, not execution cost.")
+}
+function errors(s,allCodes=false){
+ const items=counts(s).filter(([k])=>allCodes||k>=400);
+ return tbl(["Status","Meaning","Count","Share"],items.map(([k,n])=>[k<400?k:act("error",String(k),"link",k),codes[k]||Math.floor(k/100)+"xx",num(n,k>=500?"red":"blue"),fmt(100*n/s.traffic.requests)+"%"]),"No matching HTTP records.")+
+ '<small>Whole 60-minute file sample. Select an error code for more detail.</small>'
+}
+function phpTable(ss){
+ return tbl(["Website","Slow traces · tail","Idle samples","Longest sample","Details"],ss.map(s=>[byName(s),num(s.php?.traces,"amber"),fmt(s.php?.samples),s.php?.max_us==null?"—":fmt(s.php.max_us/1000)+" ms",byName(s,11,"Inspect →")]))
+}
+function website(n,s){
+ const prefix=row("<h1>"+titles[n]+" · "+s.site+"</h1>",choose())+nav(webTabs);
+ const t=s.traffic;
+ let body;
+ switch(n){
+ case 8:{
+  const r=series(s).find(x=>x[0]===point),unit=r?.[4]?"slow PHP traces":r?.[2]?"server errors":r?.[3]?"client disconnects":"HTTP requests";
+  const label=unit+" at "+clock(point)+" "+zone;
+  const lead=kpi(r?.[4]||r?.[2]||r?.[3]||r?.[1],label);
+  const metrics='<div class="split half">'+badge("HTTP",count(s,1))+badge("HTTP 5xx",count(s,2),"rose")+'</div>';
+  const chart='<div class="plotbox">'+plot([s]).replace('viewBox=', 'style="max-height:21cqw" viewBox=')+'</div>';
+  const summary=card("Website summary · "+site,lead+metrics)+card("Activity · "+tr("Last")+" "+range+" min",chart);
+  const issues=tbl(["Issue","Impact","Details"],[
+   [unit,clock(point)+" "+zone,go(4,"Details")],["PHP pool",s.php?.mode||"Off",go(22,"Details")],["SQL evidence",data.database?.state||"Off",go(13,"Details")]]);
+  return split('<div class="stack" style="min-width:0">'+summary+card("What needs attention",issues)+'</div>',
+   side("First check","<h3>Compare activity before and after the selected minute.</h3>"+note("Specific symptom")+"<p>"+(r?fmt(r[4]||r[2]||r[3]||r[1])+" "+label+".":"No matching minute.")+"</p>"+note("What to check")+"<p>"+sourceLabel(s)+" Compare response codes with the incident timeline.</p>",4,"View diagnosis"))+row(choose(),nav(webTabs))
+ }
+ case 9:body=split(card("Request observations",stats([s])+plot([s])+phpTable([s])),side("Resource limits",para("CPU and memory","A shared worker can serve several websites. Its memory cannot be assigned to this site.")+para("What is known",phpLabel(s)),22,"Pool details"));break;
+ case 10:body=split(card("Requests per minute",tools(go(54,"Compare history →"))+stats([s])+plot([s])+errors(s,true)),side("Traffic evidence",pair([["Body bytes · 60 min",fmt(t.body_bytes)],["Peak per minute · 60 min",fmt(t.peak)],["Peak time",clock(t.peak_utc)],["Observed minutes",fmt(t.observed_minutes)]])+para("Coverage",sourceLabel(s)),28,"Traffic inspector"));break;
+ case 11:body=split(card("Slow requests",kpi(s.php?.traces,"traces in the PHP log tail")+phpTable([s])+wpInfo(s)),side("Why is this slow?",para("Evidence",phpLabel(s))+para("Check","Compare slow traces with request volume. Trace counts alone do not measure function duration."),12,"Inspect components"));break;
+ case 12:body=split(card("What was executing?",wpInfo(s)),side("Frequent appearance",para("First check","Compare other traces and entry points before changing any plugin.")+para("Coverage",phpLabel(s)),47,"View evidence"));break;
+ case 13:body=split(card("Database context",note("Query ownership is unknown.","gold")+sql()),side("What to verify",para("A PHP frame is not a query duration.","Compare database and HTTP timestamps. Check server clock alignment."),31,"Check SQL source"));break;
+ case 14:body=split(card("HTTP errors",errors(s)+para("First check","Compare error minutes with site activity and the matching server error log.")),side("Possible explanations",para("Gateway failures","Upstream response, connection or timeout failures need independent evidence.")+para("Client disconnects",advice[499]),32,"Error inspector"));break;
+ case 15:body=split(card("Observed minutes",timeline(s)),diagnosis(s));break;
+ case 16:body=split(card("Server and source evidence",siteSources(s)),side("Ownership",para("Shared sources","Conflicting bindings can prevent safe attribution. No raw paths are displayed."),35,"Inspect ownership"));break;
+ }
+ return prefix+body
+}
+// Explanations are local. Only time-bucket counts are used as evidence.
+const guides={
+ 499:["The client or an intermediary closed the connection before completion.","The caller may have abandoned a slow operation or reached its own deadline.","Compare caller and proxy deadlines with upstream durations. Check for cancellations before assuming an outage.","Client intent and elapsed request time are unknown."],
+ 500:["The server reported an internal failure.","An application exception, a failed dependency or a server rule may have interrupted processing.","Look up the first matching server or application exception. Compare the minute with deployment and dependency logs.","A response code does not identify a script or exception."],
+ 502:["A gateway reported an unusable upstream response.","The upstream may have refused the connection, closed it early or sent invalid headers.","Distinguish connection refusal from premature closure in the gateway error log. Check which upstream handled the affected route.","The access log does not identify the failing upstream or prove PHP involvement."],
+ 503:["A service reported temporary unavailability.","Maintenance, an admission limit or exhausted application capacity can produce this status.","Compare maintenance windows and rate-limit records with the same minute. Check pool pressure only for a verified PHP handler.","No retry outcome or historical capacity is measured."],
+ 504:["A gateway reported that its upstream missed a deadline.","A waiting dependency, an upstream queue or a slow operation may have delayed the response.","Check whether the gateway timed out connecting or reading. Compare corresponding application traces and database waits.","No duration or upstream deadline is available from the status alone."]
+};
+const diagnosticCodes=[499,500,502,503,504];
+const statusRows=(s,c)=>c===499?(data.series?.[s.site]||[]).filter(r=>r[3]>0).map(r=>[r[0],499,r[3]]):
+ (s.traffic.status_minutes||[]).filter(r=>r[1]===c);
+const stamp=t=>date(t)+" · "+clock(t)+" "+zone;
+function minuteCodes(s,t){
+ return diagnosticCodes.flatMap(c=>{
+  const hit=statusRows(s,c).find(x=>x[0]===t);
+  return hit?[[c,hit[2]]]:[]
+ })
+}
+function incidentDetails(s,n){
+ const found=minuteCodes(s,point);
+ if(!found.length)return "";
+ const out=found.map(([c,count])=>{
+  const g=guides[c];
+  const text=({4:g[0],46:count+" logged at "+clock(point)+" · visitors unknown",47:"From the site access log · "+s.traffic.state,48:g[1],49:g[2],50:g[3],51:"Compare other sites at the same time."})[n];
+  return para(act("status",c+" "+codes[c]+" · "+fmt(count),"link",c),text)
+ });
+ return card("Specific statuses · "+clock(point)+" "+zone,out.join("")+tools(go(22,"Check current pool")))
+}
+function statusDetail(s,c){
+ const g=guides[c]||["An HTTP status was logged.","Inspect the request context.",advice[c]||"Review the matching server log.","Minute breakdown is unavailable for this status."];
+ const total=s.traffic.statuses?.[c], samples=statusRows(s,c);
+ const peers=all().filter(x=>x!==s&&x.traffic.statuses?.[c]);
+ const hitsAt=t=>peers.filter(x=>statusRows(x,c).some(y=>y[0]===t));
+ const timed=samples.map(([t,k,h])=>{
+  const obs=data.series?.[s.site]?.find(x=>x[0]===t);
+  return [stamp(t),fmt(h),fmt(obs?.[1]),fmt(obs?.[4]||null),fmt(hitsAt(t).length),
+   t>=start()?jump({site:s.site,minutes:[{utc:t}]},4,"Open minute"):"Outside chart range"]
+ });
+ const list=peers.map(x=>[byName(x),fmt(x.traffic.statuses[c]),x.traffic.state,
+  samples.length?fmt(samples.filter(([t])=>statusRows(x,c).some(y=>y[0]===t)).length):"—"]);
+ const impact=total?fmt(total)+" of "+fmt(s.traffic.requests)+" sampled HTTP records · "+s.site:
+  "Reference only · no matching record in the available sample for "+s.site;
+ const times=timed.length?tbl(["Time","Count","HTTP","Slow traces","Other sites","Incident context"],timed):
+  empty("No minute evidence for this status.");
+ return row("<h1>"+c+" "+(codes[c]||"HTTP status")+"</h1>",choose())+
+  tools(...diagnosticCodes.map(k=>act("error",String(k),k===c?"on":"",k)))+
+  note(impact,total?"gold":"sky")+
+  split(card("What happened?",para("Meaning",g[0])+para("Possible causes",g[1])+para("First check",g[2])+
+   para("Evidence limits",g[3]+" Counts do not identify visitors. A shared minute does not establish a common cause.")),
+   side("Source and timing",pair([["HTTP",s.traffic.state],["Window","60 minute buckets"],["Last read",stamp(data.as_of)],["Other sites with this status",fmt(peers.length)]])+para("Coverage",sourceLabel(s)),34,"Check source coverage"))+
+  card("Observed minutes",times+tools(go(14,"Website errors"),go(22,"Current PHP-FPM pool")))+
+  card("Related observations",tbl(["Website","Same status","Coverage","Shared minutes"],list,"No other sampled site reported this status."))
+}
+function poolDetail(p){
+ const rows=p?.pressure||[], last=rows.at(-1),first=rows[0];
+ const labels={unknown:"Pressure unknown",saturated:"Queue with no idle workers",queued:"Queue with idle workers",busy:"Busy without a queue",available:"Idle capacity observed"};
+ const state=last?.state||"unknown",queued=!!last?.queue;
+ const result=queued?"Requests were waiting at the last read. A full pool or a temporary burst could delay work.":
+  last?"No queue at the last read. A short peak between reads is still possible.":"No usable status sample. Check source availability before drawing conclusions.";
+ const hits=rows.length<2?"Two reads required":last.hits<first.hits?"Counter reset possible":fmt(last.hits-first.hits)+" between reads";
+ const cause=state==="saturated"?"All observed workers were occupied with requests waiting. Check for slow requests and simultaneous demand.":
+  state==="queued"?"The queue and idle count can change during a read. Repeat before inferring capacity pressure.":
+  state==="unknown"?"Status access or worker counts are missing. No saturation estimate is possible.":
+  "A limit hit may belong to a previous burst. This read does not measure historical occupancy.";
+ return card("Pool pressure · "+(p?"PHP "+p.version:"no sample"),
+  note(labels[state],queued?"gold":"sky")+para("Impact",result)+para("Possible explanation",cause)+
+  tbl(["Read","Sample time","Active","Idle","Queue","Limit hits since start"],rows.map((r,i)=>[i+1,stamp(r.utc)+" · "+fmt(r.utc%60)+"s",fmt(r.active),fmt(r.idle),fmt(r.queue),fmt(r.hits)]),"No pressure readings.")+
+  para("Limit counter",hits+". Earlier limit hits do not prove current saturation.")+
+  para("Scope","Shared pool only. Status probes can count as active. No website attribution or historical queue is available.")+
+  para("First check",queued?"Repeat the status read and compare the queue with the pool log and slow traces before considering any changes.":"Compare a new snapshot with the pool log at the incident time. Busy workers alone do not prove saturation.")+
+  tools(go(23,"Inspect workers"),go(17,"Compare incidents"),go(33,"Check sources")))
+}
+
+function investigation(n,s){
+ const r=series(s).find(x=>x[0]===point),m=hits(s).flatMap(e=>e.minutes).find(x=>x.utc===point);
+ const other=all().filter(x=>x.site!==site&&hits(x).some(e=>e.minutes.some(m=>m.utc===point)));
+ const selected=row("<h1>"+s.site+" · "+date(point)+" "+clock(point)+" "+zone+"</h1>",choose());
+ const evidence=pair([["HTTP",fmt(r?.[1]||null)],["Slow traces",fmt(r?.[4]||null)],["5xx",fmt(r?.[1]?r[2]:null)],["499",fmt(r?.[1]?r[3]:null)],["Slow queries · server",fmt(m?.database?.records)],["Other flagged sites",fmt(m?.other_count)],["HTTP sample",s.traffic.state]]);
+ const title=m?m.signals.join(" + ")+" · threshold crossed":r?"No returned incident for this minute":"No observations for this minute";
+ const check= r?.[2]?"Start with application and upstream errors.":r?.[4]?"Review slow frames against traffic and pool occupancy.":r?.[3]?advice[499]:"Compare neighboring minutes and verify source coverage.";
+ const symptom=note(title,"gold");
+ const intro=selected+nav(caseTabs);
+ let body;
+ switch(n){
+ case 4:body=split(card("Diagnosis",symptom+evidence+para("Why it matters",check)),side("First check",para("Evidence limits","Matching minutes do not identify a common request.")+para("What to compare","Review signals immediately before and after the selected minute."),19,"Compare minutes"));break;
+ case 46:body=split(card("What was affected?",symptom+tbl(["Scope","Observation"],[["Selected website",site],["Other flagged sites",fmt(m?.other_count)],["Visitors","Unknown"],["Pool impact","Unverified"]])+incidentList(other)),side("What cannot be measured",para("Visitor impact","Requests are not unique visitors. The shared pool does not measure customer impact."),20,"Compare websites"));break;
+ case 19:body=split(card("Timeline",plot([s])+tbl(["Minute","HTTP","Slow PHP","5xx","499"],[-60,0,60].map(d=>[clock(point+d),...values(s,series(s).filter(x=>x[0]===point+d)).slice(1)]))),side("Selected minute",symptom+para("First check",check),47,"View evidence"));break;
+ case 47:body=card("Evidence",symptom+split(card("Minute observations",evidence),card("PHP components",tbl(["Label","Traces"],(hits(s).find(e=>e.minutes.includes(m))?.wordpress||[]).map(x=>[x.label,x.traces]),"No labeled frames for this incident.")),"half")+note("A time overlap is not a request match.","gold")+cta(50,"Inspect technical details"));break;
+ case 48:body=split(card("Possible causes",tbl(["Hypothesis","Evidence","Missing evidence"],[["Traffic burst",m?.signals.includes("burst")?"Flagged":"Unconfirmed","Client context"],["Slow application",fmt(r?.[4]||null)+" traces","Function timing"],["Upstream failure",fmt(r?.[2]||null)+" errors","Gateway logs"],["Database delay",fmt(m?.database?.records)+" records","Query ownership"]]) +para("Confidence","Each hypothesis needs independent confirmation.")),side("First check",note(check),49,"See checks"));break;
+ case 49:body=split(card("Recommendations",[["Compare the incident minute",check,19],["Inspect HTTP failures","Check error codes and compare the affected interval.",14],["Review pool pressure","Check the current queue separately from the historical incident.",22],["Check SQL coverage","Verify slow log availability and clock alignment.",31]].map(([t,v,a],i)=>'<details '+(!i?"open":"")+'><summary>'+(i+1)+'. '+t+' · Read only</summary><p>'+v+'</p>'+go(a,"Inspect →")+'</details>').join("")),side("What changes?","No server settings are changed. These checks are read only.",27,"Open inspectors"));break;
+ case 50:body=card("Technical details",note(check)+split(card("Measured evidence",evidence),card("Collection limits",pair([["Time resolution","1 minute"],["Log tail","128 KiB per file"],["Handler",s.php?.mode||"off"],["Request identity","Not collected"],["SQL attribution","Unavailable"],["Pool ownership",s.root]])),"half")+cta(16,"Check sources"));break;
+ case 51:body=split(card("Related incidents",para("Same site",s.site)+incidentList([s])+para("Other sites in this minute",other.map(x=>byName(x)).join(" · ")||"No other returned group overlaps.")),side("Comparison",pair([["Same minute",fmt(m?.other_count)],["Shared cause","Unknown"]]),18,"Back to incident"));break;
+ }
+ return intro+(n===19?"":incidentDetails(s,n))+body
+}
+function live(n){
+ const p=pool(),st=p?.latest,workers=p?.samples||[],w=workers[worker];
+ const intro=row("<h1>"+titles[n]+"</h1>",tools(pools().length?menu("pool","Pool",pools().map((p,i)=>[i,"PHP "+p.version]),poolIndex):"",act("read","Take snapshot","cta")))+nav([21,22,23,24,25,26]);
+ const details=p?pair([["Transport",p.transport||"—"],["Snapshots",p.snapshots+" / 2"],["Active",fmt(st?.["active processes"])],["Idle",fmt(st?.["idle processes"])],["Queue",fmt(st?.["listen queue"])],["Limit hits since start",fmt(st?.["max children reached"])],["Slow since start",fmt(st?.["slow requests"])],["Slow log",p.slowlog]])+[p.status_reason,p.config_reason,p.slow_reason].filter(Boolean).map(c=>empty(reason(c))).join(""):empty(data.pools?"No eligible PHP-FPM configuration.":"Enable PHP samples below and run a check.");
+ let body;
+ if(n===21)body=split(card("Runtime snapshots",tbl(["PHP","Active","Idle","Queue","Status"],pools().map((x,i)=>[act("pool",x.version,"link",i),fmt(x.latest?.["active processes"]),fmt(x.latest?.["idle processes"]),fmt(x.latest?.["listen queue"]),x.status]),"No FPM status yet.")+details),side("Observation",para("Read time",clock(data.as_of)+" "+zone)+para("Probe effect","Status calls can count as active requests. No background polling."),25,"Start a session"));
+ if(n===22)body=poolDetail(p)+split(card("PHP-FPM pool",details+phpTable(all().filter(s=>s.php?.samples))),side("Why a snapshot can miss bursts","A queue can clear before the next read. Idle workers describe earlier requests.",23,"Inspect workers"));
+ if(n===23)body=split(card("Worker observations",tbl(["Sample","Website","Duration"],workers.map((v,i)=>[act("worker","#"+(i+1),"link",i),v.site,fmt(v.us/1000)+" ms"]),"No attributed idle samples.")+para("Privacy","Up to 64 distinct observations per pool. No process identifiers or request paths.")),side("Worker details",w?pair([["Observation",worker+1],["Site",w.site],["State","Idle"],["Last duration",fmt(w.us/1000)+" ms"]])+byName({site:w.site},11,"View site →"):empty(),22,"Review pool"));
+ if(n===24)body=split(card("LSAPI applications",ranking(all().filter(s=>s.stack==="openlitespeed"),500)),side("Handler limits",para("LSAPI","HTTP logs may be available. FPM worker readings do not describe LSAPI applications."),28,"Open traffic"));
+ if(n===25||n===26)body=sessionCard(n);
+ return intro+body
+}
+function poolInspector(ss){
+ const pools=(data.pools||[]).map(p=>{
+  const a=p.latest?.["active processes"],i=p.latest?.["idle processes"],limit=p.child_limit;
+  return [p.version,p.status,fmt(a),fmt(i),fmt(limit),limit&&a!=null?fmt(a*100/limit)+"%":"—",fmt(p.latest?.["listen queue"]),fmt(p.latest?.["max children reached"]),p.slowlog]
+ });
+ const scripts=ss.flatMap(x=>Object.entries(x.php?.scripts||{}).map(([k,v])=>[x,k,v])).sort((a,b)=>b[2]-a[2]);
+ return card("Pool occupancy",tbl(["PHP","Status","Active","Idle","Child limit","Active / limit","Queue","Limit hits","Slow log"],pools,"No PHP-FPM pools sampled.")+
+ para("Snapshot","Active includes the status request. Limits come from a single explicit pool configuration. Hits are cumulative. A shared pool cannot measure one site’s CPU use.")+go(22,"Inspect pressure →"))+
+ card("Slow entry scripts",tbl(["Website","Entry group","Traces"],scripts.map(([x,k,v])=>[byName(x,11),k,fmt(v)]),"No attributed slow traces.")+
+ para("Scope","Fixed entry groups from available slow log tails. These traces can predate the HTTP window. Other includes custom scripts."))
+}
+function compareWP(ss){
+ const keys=["XML-RPC","WordPress cron","WordPress REST","WordPress AJAX"];
+ const routes=ss.map(x=>{
+  const t=x.traffic;
+  return [byName(x,10),t.state,fmt(t.requests),...keys.map(k=>t.requests?fmt(t.wp_routes?.[k]||0):"—")]
+ });
+ const counts=new Map();
+ for(const x of ss)for(const [label,n] of Object.entries(x.wordpress?.components||{})){
+  if(!counts.has(label))counts.set(label,[]);
+  counts.get(label).push([x,n])
+ }
+ const ranked=Array.from(counts,([label,list])=>[label,list.reduce((a,b)=>a+b[1],0),list.sort((a,b)=>b[1]-a[1])]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ return card("WordPress endpoints · last 60 minutes",tbl(["Website","Sample","HTTP","XML-RPC","Cron","REST","AJAX"],routes)+
+ para("HTTP sample","Standard paths only. REST counts /wp-json/ routes. Requests can be rejected before reaching PHP. A matching path does not confirm installation."))+
+ card("Plugin and theme rankings",tbl(["Component","Traces","Sites","Website breakdown"],ranked.map(([label,n,list])=>[label,fmt(n),fmt(list.length),
+ '<details><summary>'+list[0][0].site+' · '+fmt(list[0][1])+'</summary>'+list.map(([x,v])=>byName(x,12)+" · "+fmt(v)).join("<br>")+'</details>']),"No plugin or theme indicators. Check PHP and WordPress trace coverage.")+
+ para("Slow log tails","One trace can include several components. Other combines unrecognized names. Counts indicate presence, not a cause or duration."))
+}
+function sqlMinutes(){
+ const d=data.database;
+ if(!d?.minutes)return "";
+ const ms=t=>t==null?"—":t>0&&t<10?"&lt;0.01":fmt(t/1000);
+ return card("SQL history · "+zone,tbl(["Minute","Records","Total ms","Max ms","Lock ms","Examined","Sent","PHP traces"],d.minutes.map(m=>[clock(m.utc),fmt(m.records),ms(m.total_us),ms(m.max_us),ms(m.lock_us),fmt(m.examined),fmt(m.sent),fmt(m.php)]),"No timed slow queries in this sample.")+
+ para("Same-minute overlap","Only minutes with slow SQL records appear. PHP counts attributed slow traces across all sites in the same minute. A dash means PHP evidence is unavailable. Coincidence does not identify a query owner or cause.")+
+ para("Time basis","SQL uses SET timestamp. PHP uses the panel server’s local slow log clock. The current minute may be incomplete."))
+}
+function inspectors(n,s){
+ const ss=all(),state=data.database?.state||"off";
+ const intro=row("<h1>"+titles[n]+"</h1>",choose())+nav([27,28,29,30,31,32]);
+ let body;
+ if(n===27)body=split(card("Inspectors",tbl(["Inspector","Strongest observation","Source"],[[28,fmt(total(ss,1))+" records","HTTP sample"],[29,fmt(total(ss,4))+" traces",data.pools?"FPM":"off"],[30,fmt(s.wordpress?sum(ss,x=>x.wordpress?.matched):null)+" matched traces",s.wordpress?"Tail":"off"],[31,fmt(data.database?.records)+" records",state],[32,fmt(total(ss,2))+" server errors","HTTP sample"]].map(([i,v,src])=>[go(i),v,src]))),diagnosis(s));
+ if(n===28)body=split(card("HTTP traffic · "+site,tools(go(54,"Compare history →"))+stats([s])+errors(s,true)+plot([s])),side("A busy site is not proof of an attack",para("What to compare","Compare response codes and peak minutes. URLs and client addresses are not collected."),19,"Compare minutes"));
+ if(n===29)body=split(card("PHP slow traces by site",phpTable([...ss].sort((a,b)=>(b.php?.traces||0)-(a.php?.traces||0)))),side("Why is this slow?",para("Symptom",phpLabel(s))+para("Time limits","The slow log tail can extend outside the HTTP window."),11,"Open site PHP"))+poolInspector(ss);
+ if(n===30)body=split(card("Component evidence · "+site,wpInfo(s)+tbl(["Website","Matched traces","Labels"],ss.filter(x=>x.wordpress?.matched).map(x=>[byName(x,12),x.wordpress.matched,x.wordpress.labels.length]))),side("What to check",para("Shared frames","Frequently appearing components may run on most requests."),12,"Open site details"))+compareWP(ss);
+ if(n===31)body=split(card("Database slow log",sql()),side("Why this matters",para("Server-wide context","The log cannot establish which domain ran a query. Missing evidence does not rule out database delay."),33,"Check sources"))+sqlMinutes();
+ if(n===32)body=split(card("Error distribution",errors(s)+tbl(["Website","5xx","499","Inspect"],ss.map(x=>[byName(x),fmt(count(x,2)),fmt(count(x,3)),byName(x,14,"View →")]))),side("Gateway errors",para("Possible explanations",advice[502]),52,"Explain HTTP statuses"));
+ return intro+body
+}
+function modal(n,content,drawer=false){
+ const bg=data&&all().length?(n===38?card("Websites",ranking(found(),25)):overview()):"";
+ return '<div inert aria-hidden="true">'+bg+'</div><div class="shade '+(drawer?"drawer":"")+'"><article class="modal" role="dialog" aria-modal="true" aria-label="'+titles[n]+'">'+row("<h2>"+tr(n===39?"Settings":titles[n])+"</h2>",act("back","×"))+content+'</article></div>'
+}
+const limits={standard:[3,5,3],sensitive:[1,2,1],quiet:[10,15,10]};
+let preset="standard",draft=preset,cap=12,delay=0,pending=null;
+const rules=p=>limits[p].join(" / ");
+let staged={zone,cap,delay};
+function segment(k,label,choices,value){
+ return '<div class="setting"><strong>'+tr(label)+'</strong><div role="group" aria-label="'+tr(label)+'">'+choices.map(([v,t])=>
+  '<label><input type="radio" name="'+k+'" data-select="'+k+'" value="'+v+'" '+(v===value?"checked":"")+'><span>'+tr(t)+'</span></label>').join("")+'</div></div>'
+}
+function thresholdStrip(key){
+ const [a,b,c]=limits[key];
+ return '<div class="thresholds"><strong>5xx　'+a+'</strong><strong>499　'+b+'</strong><strong>Slow PHP　'+c+'</strong></div>'
+}
+function preferences(){
+ return modal(39,'<section><h3>Display</h3><div class="explain">'+tr("Language and theme follow aaPanel.")+'</div>'+
+ segment("zone","Time zone",[["UTC","UTC"],["Local","Local"]],staged.zone)+'</section>'+
+ '<section><h3>Incident thresholds</h3>'+
+ segment("preset","Sensitivity",[["sensitive","Sensitive"],["standard","Standard"],["quiet","Quiet"]],draft)+
+ thresholdStrip(draft)+'<p>Changing thresholds clears earlier results. Run a fresh check.</p></section>'+
+ '<section><h3>Diagnostic session</h3>'+
+ segment("cap","Snapshot limit",[[3,"3"],[6,"6"],[12,"12"]],staged.cap)+
+ segment("delay","Refresh",[[0,"Manual"],[30,"30 seconds"],[60,"60 seconds"]],staged.delay)+
+ '<p>Timed reads start only with Start session. A lower limit keeps the newest snapshots.</p></section>'+
+ '<section><div class="explain">Applies to this open panel only. Server logs are unchanged.</div>'+
+ row(act("defaults","Restore defaults"),act("savePrefs","Apply","cta"))+'</section>')
+}
+function stopCapture(){
+ clearTimeout(pending);pending=null;capture=false;
+ document.removeEventListener("visibilitychange",visibilityStop)
+}
+function visibilityStop(){
+ if(document.hidden&&capture){stopCapture();if(!reading&&host.isConnected)render()}
+}
+function schedule(){
+ if(!capture||!delay||id!==25)return;
+ pending=setTimeout(()=>{
+  pending=null;
+  if(!capture||id!==25||document.hidden||!host.isConnected||!host.getClientRects().length||active||reading){
+   stopCapture();if(host.isConnected&&!reading)render();return
+  }
+  check()
+ },delay*1000)
+}
+function sessionCard(n){
+ const mode=delay?"Every "+delay+" s after completion":"Manual";
+ return card(n===25?"Diagnostic session":"Session results",
+ note((capture?"Recording":"Stopped")+" · "+session.length+" / "+cap+" snapshots · "+mode)+
+ tools(capture?act("stop","Stop","cta"):act("start",session.length?"Start new session":"Start session","cta"),capture?act("read","Capture next"):"",go(26,"Review"),act("discard","Discard"),go(39,"Settings"))+
+ para("Monitoring cost","One full dashboard read per snapshot. "+fmt(sum(session,a=>a[5]))+" ms combined browser wait. No CPU estimate. Leaving this view or hiding the tab stops capture.")+
+ tbl(["Time","Range · min","HTTP","Slow PHP","Incidents · hour","Wait · ms"],session.map(a=>[clock(a[0]),...a.slice(1).map(fmt)]),"No snapshots yet.")+
+ para("Retention","Starting again replaces the session. Closing the panel discards it. Samples overlap and may include proxy duplicates.")+ranking(all()))
+}
+function reportText(s){
+ const numeric=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+ const flags=hits(s).flatMap(e=>e.minutes.map(m=>({
+  minutes_ago:numeric((end()-m.utc)/60),
+  signals:["5xx","499","slow","burst"].filter(k=>m.signals.includes(k)),
+  requests:numeric(m.requests),errors_5xx:numeric(m.errors),closed_499:numeric(m.closed),slow_php:numeric(m.slow)
+ }))).slice(0,60);
+ const state=s.traffic.state;
+ return JSON.stringify({
+  schema:"sitepeek-report-1",scope:"one website",minutes:range,
+  http_sample:["observed","partial","disabled","shared","unavailable","no observations","budget"].includes(state)?state:"unknown",
+  minutes_with_http:series(s).filter(a=>a[1]>0).length,
+  requests:numeric(count(s,1)),errors_5xx:numeric(count(s,2)),closed_499:numeric(count(s,3)),slow_php:numeric(count(s,4)),
+  thresholds:{errors_5xx:limits[preset][0],closed_499:limits[preset][1],slow_php:limits[preset][2]},
+  incident_list_limited:data.incidents.total>data.incidents.events.length,
+  flagged_minutes:flags,
+  notes:"Relative to the latest sampled minute. The current minute can be partial. Null means no evidence. Counts cannot establish a cause."
+ },null,2)
+}
+let reportOrder=0,reportDesc=false;
+function reportCard(s){
+ const items=hits(s).flatMap(e=>e.minutes.map(m=>[m.utc,m.signals.join(" · "),m.requests,m.errors,m.slow,m]));
+ const k=reportOrder;
+ items.sort((a,b)=>a[k]==null?1:b[k]==null?-1:(reportDesc?-1:1)*(k===1?a[k].localeCompare(b[k]):a[k]-b[k]));
+ const grid=tbl(["Time","Signal","HTTP","5xx","Slow PHP"].map((t,i)=>act("reportSort",t+" "+(k===i?reportDesc?"↓":"↑":"↕"),"link",i)).concat("Investigate"),
+ items.map(([time,signal,http,errors,slow,m])=>[clock(time),signal,fmt(http),fmt(errors),fmt(slow),jump({site:s.site,minutes:[m]},18,"Investigate →")]),"No returned incidents in this sample.");
+ const panel='<div class="reportHead"><h1>Report preview</h1>'+nav([33,34,35,36])+choose()+'</div>';
+ const traffic=s.traffic.state;
+ const chip=traffic==="partial"?"Partial sample":traffic==="observed"?"Observed":traffic;
+ const tile=(key,label,tone)=>'<div>'+label+'<strong class="'+tone+'">'+fmt(count(s,key))+'</strong></div>';
+ return panel+'<div class="reportGrid"><article class="reportBody"><div><h2>Report preview</h2> '+(traffic==="partial"?go(42,chip,"chip"):'<b class="chip">'+chip+'</b>')+'<div>'+site+'　·　'+tr("Last")+' '+range+' min　·　'+series(s).filter(a=>a[1]>0).length+' minutes with traffic</div></div>'+
+ '<div class="tiles">'+tile(1,"HTTP requests","blue")+tile(2,"HTTP 5xx",count(s,2)?"red":"good")+tile(3,"HTTP 499","amber")+tile(4,"Slow PHP","muted")+'</div>'+
+ grid+'<div class="fileBox"><h3><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2h12l6 6v18H3zM15 2v7h6M7 14h10M7 19h8" stroke="var(--green)" fill="none" stroke-width="2"/></svg> Exact file preview <small>sitepeek-report.json</small></h3>'+
+ '<pre data-preview tabindex="0" aria-label="JSON preview">'+esc(reportText(s))+'</pre></div></article>'+
+ '<div class="reportSide">'+card("Incident thresholds",thresholdStrip(preset)+"Records per minute.")+
+ card("Privacy checklist",'<ul><li>No names or IP addresses.</li><li>No paths or SQL text.</li><li>Relative times only.</li></ul><div class="warning">⚠　Traffic patterns may still be recognizable.</div>')+
+ card("Coverage limits",'<p>●　Partial logs and the 50-incident limit can hide events.</p>'+go(34,"Check source →"))+
+ card("",act("export",'<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1v15m-6-6 6 6 6-6M3 16v7h20v-7" fill="none" stroke="currentColor" stroke-width="3"/></svg> Download JSON',"cta")+'<p>Only the previewed JSON is saved locally.</p>')+'</div></div>'
+}
+function downloadReport(){
+ if(id!==36||!data||!host.isConnected||!current())return;
+ const text=reportText(current());
+ if($("[data-preview]")?.textContent!==text)return;
+ const url=URL.createObjectURL(new Blob([text],{type:"application/json"}));
+ try{
+  const a=document.createElement("a");a.href=url;a.download="sitepeek-report.json";a.click()
+ }finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
+}
+let horizon="24h", archive=null;
+const windows=["1h","6h","24h","7d","30d"];
+function trafficHistory(){
+ const heading=row("<h1>Traffic history</h1>",tools(choose(),act("back","← Back")));
+ const controls=tools(...windows.map(w=>act("horizon",w,w===horizon?"on":"",w)),act("read","Read history","cta"));
+ const head=heading+controls;
+ const h=archive;
+ if(!h||h.site!==site||h.window!==horizon)return head+card("Read one website",para("Scope","Compare two adjacent periods ending at the last completed minute. Choose a window to read its available records.")+para("Local only","The current access log and its first rotation are sampled on demand. No background collection or stored history."));
+ if(!h.current)return head+card("No usable source",note(sourceLabel({traffic:h})||"Check the log configuration.","gold")+go(34,"Review website source"));
+ const a=h.current,b=h.previous,unit=h.span/60;
+ const when=t=>new Date(t*1000).toLocaleString(locale==="en"?"en-GB":locale,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",...(zone==="UTC"?{timeZone:"UTC"}:{})});
+ const observed=(d,v)=>d.minutes?fmt(v):"—";
+ const gap=d=>fmt(d.minutes)+" / "+fmt(h.span);
+ const interval=d=>when(d.start)+" – "+when(d.end-60);
+ const peak=d=>d.peak?fmt(d.peak[1])+" · "+when(d.peak[0]):"—";
+ const enough=h.state==="sampled"&&a.minutes===h.span&&b.minutes===h.span;
+ const delta=enough?fmt(100*(a.requests-b.requests)/b.requests)+"% change in sampled records":"Change withheld · incomplete minute coverage or partial logs";
+ const period=(name,d)=>[name,interval(d),gap(d),observed(d,d.requests),observed(d,d.errors),observed(d,d.closed),observed(d,d.body_bytes),peak(d)];
+ const max=Math.max(1,...[a,b].flatMap(d=>d.trend.map(x=>x?.[0]||0)));
+ function graph(label,d){
+  const marks=d.trend.map((x,i)=>{
+   const height=x?Math.max(1,Math.round(68*x[0]/max)):2;
+   const hue=!x?"--line":x[3]===unit?"--blue":"--amber";
+   return '<rect x="'+(i*10+1)+'" width="8" y="'+(70-height)+'" height="'+height+'" fill="var('+hue+')"><title>'+when(d.start+i*unit*60)+" · "+(x?fmt(x[0])+" HTTP · "+x[3]+"/"+unit+" min":"unknown")+'</title></rect>'
+  }).join("");
+  return '<div><b>'+label+" · "+interval(d)+'</b><svg class="trend" viewBox="0 0 600 74" width="100%" role="img" aria-label="'+label+' sampled HTTP. Counts in interval table.">'+marks+'</svg></div>'
+ }
+ const groups=[...new Set([...Object.keys(a.groups),...Object.keys(b.groups)])].sort((x,y)=>(a.groups[y]||0)-(a.groups[x]||0));
+ const episodes=(d,k)=>observed(d,d.episodes[k]||0);
+ const incidents=[["Current",a],["Previous",b]].flatMap(([name,d])=>d.latest.map(e=>[name,e.signal,when(e.start),when(e.end),fmt(e.count)]));
+ const hint=d=>d.minutes?fmt(d.hints)+" / "+fmt(d.requests):"—";
+ return head+note((h.state==="partial"?"Partial sample":"Bounded sample")+" · "+h.files+" log file(s) · "+fmt(h.skipped)+" skipped · "+zone+" · "+(h.proxy?"Proxy detected · ":"")+"Missing minutes are unknown.",h.state==="partial"?"gold":"sky")+
+ card("Period comparison",tbl(["Period","First – last minute","Minutes with traffic","HTTP","5xx","499","Body bytes","Peak HTTP / min"],[period("Current",a),period("Previous",b)])+
+ para("Comparison",delta)+para("Coverage","At most 2 MiB and 16,384 complete rows per file. A minute with traffic can still have missing records. The ongoing minute is excluded."))+
+ split(card("Requests per "+unit+" min",graph("Current",a)+graph("Previous",b)+para("Shared scale","Maximum "+fmt(max)+" records per interval. Blue covers every minute, amber covers some and grey means no evidence.")+
+ '<details><summary>Interval counts · 60 pairs</summary>'+tbl(["Current start","HTTP","Minutes","Previous start","HTTP","Minutes"],a.trend.map((x,i)=>[when(a.start+i*unit*60),fmt(x?.[0]),fmt(x?.[3]),when(b.start+i*unit*60),fmt(b.trend[i]?.[0]),fmt(b.trend[i]?.[3])]))+'</details>'),
+ card("Endpoint groups",tbl(["Group","Current","Previous"],groups.map(k=>[k,observed(a,a.groups[k]||0),observed(b,b.groups[k]||0)]),"No sampled requests.")+
+ para("Possible automation","User-agent hints · current "+hint(a)+" · previous "+hint(b))+
+ para("Interpretation","Crawler and command-line labels can be spoofed. Cron, API and login paths alone do not identify a bot. No client identity is collected.")))+
+ card("Recurring HTTP incidents",tbl(["Signal","Current groups","Previous groups"],["5xx","499"].map(k=>[k,episodes(a,k),episodes(b,k)]))+
+ para("Rule","Consecutive minutes with at least "+limits[preset][0]+" 5xx or "+limits[preset][1]+" 499 records form one group per signal. Gaps and period boundaries split groups. The latest 12 per period appear below.")+
+ tbl(["Period","Signal","First minute","Last minute","Records"],incidents,"No qualifying minutes in available records."));
+}
+
+function view(n){
+ if(n===54)return trafficHistory();
+ const s=current(),ss=all(),e=events(),q=found();
+ if(n===1)return overview();
+ if(n===2){
+  const selection=ss.map(x=>[x,series(x).filter(r=>r[0]===point)]).filter(a=>a[1].length);
+  return split(card("Selected interval",plot(ss)+row("<h3>"+date(point)+" · "+clock(point)+" "+zone+"</h3>",choose())+tbl(headers,selection.map(([x,v])=>values(x,v)))+tools(go(5),go(20))),diagnosis(s))
+ }
+ if(n===3)return split(card("Findings",tools(...["","HTTP","PHP"].map(v=>act("find",v||"All",v===findType?"on":"",v)))+incidentList(ss,findType)),diagnosis(s));
+ if(caseTabs.includes(n))return investigation(n,s);
+ if(n===5){
+  const mid=start()+Math.floor(range/2)*60;
+  const length=Math.floor(range/2);
+  return split(card("Compare periods",tools(go(54,"Compare history →"))+note(clock(start())+" – "+clock(mid-60)+" vs "+clock(mid)+" – "+clock(mid+(length-1)*60)+" · "+zone)+tbl(["Website","Earlier HTTP","Later HTTP","Change","Earlier 5xx","Later 5xx"],ss.map(x=>{
+   const a=series(x).filter(r=>r[0]<mid),b=series(x).filter(r=>r[0]>=mid&&r[0]<mid+length*60);
+   const v=count(x,1,a),w=count(x,1,b);
+   return [byName(x),fmt(v),fmt(w),v&&w?fmt((w-v)/v*100)+"%":"—",fmt(count(x,2,a)),fmt(count(x,2,b))]
+  }))+para("Coverage","Equal minute buckets. An unpaired last minute is excluded. Partial samples can distort comparisons.")),diagnosis(s))
+ }
+ if(n===6)return split(card("Resource explorer",stats(ss)+phpTable(ss)+para("Eligibility","Worker samples are attributed only to uniquely resolved script roots. Shared worker counters remain pool-wide.")),side(site,phpLabel(s)+pair([["Observed CPU · host",fmt(data.host?.cpu)+"%"],["FPM samples",fmt(s.php?.samples)],["Slow traces · tail",fmt(s.php?.traces)]]),9,"View resources"));
+ if(n===7)return split(card("",row("<h1>"+tr("Websites")+"</h1>",tools('<input type="search" data-search aria-label="Search websites" placeholder="'+tr("Search")+'" maxlength="64" value="'+esc(query)+'">',go(38,"Filters",""),act("reset","Clear")))+row("<b>"+q.length+" / "+ss.length+" websites</b>",tools(go(6),go(20)))+'<div data-ranking>'+ranking(q,25)+'</div>'),side("Website evidence",choose()+stats([s])+para("Coverage",sourceLabel(s)),8,"View website"));
+ if(webTabs.includes(n))return website(n,s);
+ if(n===17)return split(card("Incidents · "+range+" min",note("Thresholds · "+preset+" · "+rules(preset)+" per minute (5xx / 499 / slow PHP)")+tools(go(3),go(5),go(20),go(54))+incidentList(ss)),side("Incident · "+site,para("Selected minute",clock(point)+" "+zone)+para("What happened?",hits(s).flatMap(x=>x.minutes).find(m=>m.utc===point)?.signals.join(" · ")||"No selected threshold crossing."),18,"Investigate incident"));
+ if(n===18)return split(card("Incident investigation · "+site,stats([s])+plot([s])+incidentList([s])+go(4,"Open diagnosis →")),diagnosis(s));
+ if(n===20){
+  const other=ss.find(x=>x.site===compare&&x!==s)||ss.find(x=>x!==s);
+  const both=[s,other].filter(Boolean);
+  return split(card("Compare websites",tools(choose(),menu("compare","Compare with",ss.filter(x=>x!==s).map(x=>x.site),other?.site))+both.map(x=>card(x.site,stats([x])+plot([x]))).join("")+tbl(headers,both.map(x=>values(x,series(x).filter(r=>r[0]===point))))),side("Incident evidence",para("Selected minute",clock(point)+" "+zone)+para("Limits","Shared timing can suggest a common condition. It does not prove a shared cause."),51,"Related incidents"))
+ }
+ if(n>=21&&n<=26)return live(n);
+ if(n>=27&&n<=32)return inspectors(n,s);
+ if(n>=33&&n<=36){
+  const top=row("<h1>"+titles[n]+"</h1>",choose())+nav([33,34,35,36]);
+  if(n===33)return top+sourcesPage(ss);
+  if(n===34)return top+split(card("Source detail · "+site,siteSources(s)),side("Safe next check",sourceLabel(s)+pools().map(x=>[x.config_reason,x.status_reason,x.slow_reason].filter(Boolean).map(y=>empty(reason(y))).join("")).join("")+(data.database?.reason?empty(reason(data.database.reason)):""),16,"View website sources"));
+  if(n===35)return top+split(card("Shared sources",tbl(["Website","Binding","Root","Log","Domains"],ss.map(x=>[byName(x,16),x.binding,x.root,x.traffic.state,x.domains]))+note("Ambiguous roots and shared logs are excluded from direct attribution.")),side("Evidence",para("Check ownership","Compare the panel registry, virtual host and log destination. Proxy and upstream logs may overlap."),34,"View source"));
+  return reportCard(s)
+ }
+ if(n===37)return modal(37,para("Window ending "+clock(data.as_of),"Choose a range within the current sample. Status, file totals and pool observations retain their own windows.")+tools(...[15,30,60].map(t=>act("range",t+" min",range===t?"on":"",t)))+para("Longer periods","Read one site from retained logs.")+go(54,"Traffic history →")+act("back","Apply","cta"));
+ if(n===38)return modal(38,para("Server",menu("stack","Server",[["","All"],...new Set(ss.map(x=>x.stack))],stack))+para("HTTP coverage",menu("quality","HTTP coverage",[["","All"],...new Set(ss.map(x=>x.traffic.state))],quality))+tools(act("only",only?"✓ Incidents only":"Incidents only",only?"on":""),act("reset","Clear filters"))+note(q.length+" websites match")+act("apply","Apply","cta"),true);
+ if(n===42)return note("Coverage check · "+data.incidents.partial_sites+" partial HTTP samples · Up to 128 KiB per file","gold")+split('<div class="stack" style="min-width:0">'+activity(ss)+card("Current ranking",ranking(ss))+"</div>",side("Evidence limits",para("Partial coverage","Records may be clipped, missing or rejected. Recheck after log rotation.")+para("Selected source",sourceLabel(s)),33,"View sources"));
+ if(n===52)return statusDetail(s,code);
+ if(n===53)return modal(53,"<h2>"+metric+"</h2>"+note(metric==="Slow PHP"?"A slow trace is a worker snapshot after the configured delay.":metric==="HTTP 5xx"?"A server or gateway returned a status from 500 to 599.":"A complete request record in the selected log sample.","gold")+para("How to read this","Counts are observations in a bounded window. The same request may appear at several proxy layers.")+para("Limitations","Missing records can reflect disabled logging or file rotation. A trace alone cannot identify the cause.")+cta(4,"View diagnosis"),true);
+ throw Error("Unknown view")
+}
+function action(k,v){
+ if(k==="horizon"&&windows.includes(v)){horizon=v;return check()}
+ switch(k){
+ case "read":return check();
+ case "back":return back();
+ case "zone":zone=zone==="UTC"?"Local":"UTC";break;
+ case "metric":metric=v;return navigate(53);
+ case "sort":desc=sortKey===+v?!desc:true;sortKey=+v;page=0;break;
+ case "only":only=!only;page=0;break;
+ case "apply":return back();
+ case "reset":query=stack=quality="";only=false;page=0;if(!all().length)return check();if(id===41)id=7;break;
+ case "range":range=+v;if(point<start())setPoint(current());page=0;break;
+ case "prev":page=Math.max(0,page-1);break;
+ case "next":page=Math.max(0,Math.min(Math.ceil(found().length/25)-1,page+1));break;
+ case "find":findType=v;break;
+ case "pool":poolIndex=+v;worker=0;return navigate(22);
+ case "worker":worker=+v;break;
+ case "status":case "error":return navigate(52,{dataset:{status:v}});
+ case "export":return downloadReport();
+ case "reportSort":reportDesc=reportOrder===+v?!reportDesc:false;reportOrder=+v;render();main.querySelector('[data-act="reportSort"][data-val="'+v+'"]')?.focus();return;
+ case "defaults":draft="standard";staged={cap:12,delay:0,zone:"UTC"};render();$(".modal [data-act=defaults]").focus();return;
+ case "savePrefs":
+  ({cap,delay,zone}=staged);session=session.slice(-cap);
+  if(draft===preset)return back();
+  preset=draft;clear();id=40;render();status.textContent="Thresholds changed. Run a fresh check.";return;
+ case "start":if(document.hidden)return;stopCapture();document.addEventListener("visibilitychange",visibilityStop);capture=true;session=[];id=25;return check();
+ case "stop":stopCapture();return navigate(26);
+ case "discard":session=[];stopCapture();id=25;break;
+ case "close":clear();host.hidden=true;return;
+ }
+ render()
+}
+function selectValue(k,v){
+ if(k==="preset"&&Object.hasOwn(limits,v))draft=v;
+ if(k==="cap"&&[3,6,12].includes(+v))staged.cap=+v;
+ if(k==="delay"&&[0,30,60].includes(+v))staged.delay=+v;
+ if(k==="site"){site=v;archive=null;setPoint(current())}
+ if(k==="compare")compare=v;
+ if(k==="pool"){poolIndex=+v;worker=0}
+ if(k==="stack"){stack=v;page=0}
+ if(k==="quality"){quality=v;page=0}
+ if(k==="zone")staged.zone=v;
+ if(id===39){render();$(".modal input[data-select="+k+"]:checked")?.focus({preventScroll:true});return}
+ render();root.querySelector('[data-select="'+k+'"]')?.focus()
+}
+root.addEventListener("input",e=>{
+ if(e.target.matches("[data-search]")){
+  query=e.target.value;page=0;const q=found();
+  $("[data-ranking]").innerHTML=ranking(q,25);
+  $("main .row:nth-child(2) b").textContent=q.length+" / "+all().length+" websites"
+ }
+});
+function header(){
+ const group=id===39?1:id===36?33:id===54?27:caseTabs.includes(id)||id===52?17:id<7?1:id<=16?7:id<=20?17:id<=26?21:id<=32?27:id<=36?33:1;
+ const h=data?.host||{},p=pool(),live=p?.latest;
+ $("header").innerHTML='<button data-go="1" class="brand"><svg viewBox="0 0 56 40"><path d="M2 25h10l4-7 6 13L30 3l7 34 6-16 3 4h8" fill="none" stroke="#009c40" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/></svg> SitePeek</button><nav>'+tabs.map(n=>go(n,titles[n],group===n?"on":"")).join("")+'</nav>'+tools(id===54?"":go(37,tr("Last")+" "+range+" min ▾",""),act("zone",zone+" ▾"),go(39,"Settings",""),act("read",reading?"Reading…":data?"Refresh":"Run check","cta"));
+ $(".strip").innerHTML=!data?"":'<span class="now">'+clock(data.as_of)+'</span><span>CPU '+num((id===36||id===39)&&h.cpu!=null?Math.round(h.cpu):h.cpu,"good")+'%</span><span>RAM available '+num(h.available_mib==null?null:(id===36||id===39)?Math.round(h.available_mib/102.4)/10:h.available_mib/1024,"good")+' GiB</span><span>Load '+num(h.load,"good")+' / '+fmt(h.cores)+' cores</span><span>'+go(22,"PHP "+(p?.version||"")+" workers")+' '+(live?num(live["active processes"])+"/"+fmt(live["active processes"]+live["idle processes"]):"—")+'</span><span>Queue '+num(live?.["listen queue"])+'</span>';
+ if(data&&(id===36||id===39)){
+  const now=$(".strip .now");now.title=clock(data.as_of)+" "+zone;now.textContent="NOW";
+ }else if(data)$(".strip .now").prepend("Host · ");
+ syncTheme()
+}
+function state(n){
+ const title=titles[n];
+ if(n===43)return '<article class="center"><svg width="70" height="70" viewBox="0 0 60 60"><path d="M18 29V17a12 12 0 0 1 24 0v12" fill="none" stroke="#de1637" stroke-width="5"/><rect x="10" y="24" width="40" height="32" fill="#de1637" rx="6"/><circle cx="30" cy="39" r="5" fill="white"/></svg><h1>Access denied</h1><p>Session evidence was cleared. Sign in as the permanent panel owner and reopen SitePeek.</p>'+note("A fresh session is required")+act("close","Close SitePeek","cta")+'</article>';
+ if(n===44)return split(card(title,note("The interface and installed files do not match.","gold")+para("Safe recovery","Reopen SitePeek after verifying the ZIP. A panel-only restart may be needed after an update.")),side("Versions",pair([["Interface",version],["Backend",error||"Unknown"]])+act("read","Retry","cta")));
+ if(n===45)return card(title,empty(error||"Read interrupted. The last response could not be verified.")+act("read","Start a new read","cta"));
+ if(n===41)return card(title,empty(all().length?"No websites match these filters.":"No websites were returned by the panel registry.")+tools(act("reset","Clear filters"),act("read","Refresh")));
+ return card(title,(reading?'<progress></progress><p>Reading selected sources…</p>':para("Start with HTTP logs","The last 60 UTC minute buckets are sampled on demand. PHP and database reads are optional."))+act("read","Run check","cta"))
+}
+const guidance=[
+ null,
+ [
+  "Sampled traffic",
+  "Gaps are unknown. CPU and memory describe the host."
+ ],
+ [
+  "Selected minute",
+  "Only sites with observations in this minute are listed."
+ ],
+ [
+  "Signals",
+  "One request can contribute to multiple signals."
+ ],
+ [
+  "Diagnosis",
+  "Check the evidence before attributing a cause."
+ ],
+ [
+  "Equal intervals",
+  "Changes describe observed requests in two windows."
+ ],
+ [
+  "Host and pool",
+  "A shared pool cannot measure total CPU per website."
+ ],
+ [
+  "Inventory",
+  "Traffic counts can be incomplete when log tails are truncated."
+ ],
+ [
+  "Website",
+  "The chart covers the selected window. PHP samples can be older."
+ ],
+ [
+  "Resource samples",
+  "Idle workers report their last completed request."
+ ],
+ [
+  "HTTP log",
+  "Response codes come from the available log tail."
+ ],
+ [
+  "PHP tail",
+  "A slow trace shows where execution was sampled."
+ ],
+ [
+  "WordPress",
+  "A component in a trace is not proof of a bottleneck."
+ ],
+ [
+  "Database",
+  "Query timing describes the server. Website ownership is unknown."
+ ],
+ [
+  "HTTP status",
+  "499 means the client closed the connection."
+ ],
+ [
+  "Minutes",
+  "Only minutes with recorded evidence are shown."
+ ],
+ [
+  "Source binding",
+  "Shared inputs may prevent attribution to a single site."
+ ],
+ [
+  "Incident list",
+  "Signals can overlap within a single minute."
+ ],
+ [
+  "Investigation",
+  "Check the selected website and minute against other observations."
+ ],
+ [
+  "Timeline",
+  "The HTTP log and slow traces can have different coverage."
+ ],
+ [
+  "Comparison",
+  "Compare observation coverage before comparing totals."
+ ],
+ [
+  "Snapshot",
+  "Refresh for current host and pool data. Timed reads require a diagnostic session."
+ ],
+ [
+  "PHP-FPM",
+  "Queue and worker counts belong to the pool."
+ ],
+ [
+  "Worker sample",
+  "Last completed requests can predate the selected interval."
+ ],
+ [
+  "OpenLiteSpeed",
+  "LSAPI traffic does not expose PHP-FPM worker status."
+ ],
+ [
+  "Session",
+  "Capture a bounded session while this view stays open."
+ ],
+ [
+  "Session results",
+  "Closing the panel discards the captured snapshots."
+ ],
+ [
+  "Inspection",
+  "Choose a source to see its scope and available observations."
+ ],
+ [
+  "Traffic",
+  "A proxy and its origin may both log the same request."
+ ],
+ [
+  "PHP",
+  "Slow traces and worker samples measure different events."
+ ],
+ [
+  "WordPress",
+  "One slow trace can include multiple components."
+ ],
+ [
+  "SQL log",
+  "Slow queries describe the server across all sites."
+ ],
+ [
+  "Errors",
+  "Status counts describe observed responses only."
+ ],
+ [
+  "Coverage",
+  "A missing or unreadable source has no reliable count."
+ ],
+ [
+  "Source details",
+  "Check attribution and read limits before interpreting totals."
+ ],
+ [
+  "Shared input",
+  "A shared log can contain traffic for multiple websites."
+ ],
+ [
+  "Preview",
+  "Only anonymous observations are available in this panel."
+ ],
+ [
+  "Time range",
+  "Minute charts use the selected window. Snapshots keep their own time."
+ ],
+ [
+  "Filtering",
+  "Filters apply to the inventory in this panel."
+ ],
+ [
+  "Display",
+  "Preferences last until this panel closes."
+ ],
+ [
+  "On demand",
+  "Choose optional sources below before running the first check."
+ ],
+ [
+  "No inventory",
+  "Check website visibility and the selected sources."
+ ],
+ [
+  "Incomplete data",
+  "Use the source breakdown to identify gaps."
+ ],
+ [
+  "Restricted",
+  "No previous observations are displayed."
+ ],
+ [
+  "Version check",
+  "Refresh the panel after completing the upgrade."
+ ],
+ [
+  "Interrupted",
+  "Run a new check to obtain a complete response."
+ ],
+ [
+  "Impact",
+  "Counts describe observations rather than distinct visitors."
+ ],
+ [
+  "Evidence",
+  "Check the source and time of each observation."
+ ],
+ [
+  "Hypotheses",
+  "Timing alone cannot establish cause."
+ ],
+ [
+  "Next checks",
+  "Suggestions do not change the server."
+ ],
+ [
+  "Technical evidence",
+  "The panel omits raw log lines and identities."
+ ],
+ [
+  "Related events",
+  "Concurrent incidents may have independent causes."
+ ],
+ [
+  "HTTP status",
+  "Status counts cover the full hour. Chart navigation uses the selected range."
+ ],
+ [
+  "Metric scope",
+  "Read the unit and coverage before comparing measurements."
+ ]
+];
+function showScope(){
+ if(id===36||id===39)return;
+ const [label,detail]=id===54?["History","Read-only log samples · no scheduled collection"]:guidance[id], dialog=$(".modal");
+ const info=document.createElement("div");
+ info.className="context";
+ function add(tag,text){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  info.append(node)
+ }
+ add("strong",label);
+ add("span",detail);
+ if(dialog){dialog.firstElementChild.after(info);return}
+ const partial=data&&id!==54?all().filter(s=>s.traffic?.state==="partial").length:0;
+ if(partial)add("em",partial+(partial===1?" partial HTTP log":" partial HTTP logs"));
+ main.prepend(info)
+}
+function render(){
+ locale=panelLocale();
+ if(capture&&!reading&&id!==25)stopCapture();
+ app.dataset.screen=String(id).padStart(2,"0");
+ header();
+ if(id===54||reading)$(".strip").replaceChildren();
+ const body=id>=40&&id<=45&&id!==42?state(id):id===39?preferences():!data||!all().length?state(data?41:40):view(id);
+ main.innerHTML=body;
+ showScope();
+ $("[data-foot]").innerHTML=data&&id!==54&&!reading?scope():"";
+ button.disabled=!!active||reading;
+ const modal=$(".modal");
+ for(const el of [$("header"),$(".strip"),$("[data-foot]"),button.parentElement,$("[data-maintenance]")])el.inert=!!modal;
+ $("header").querySelectorAll("button").forEach(b=>b.disabled=reading||!!active||!data&&!(b.dataset.act==="read"||b.dataset.go==="39"));
+ if(reading||active)main.querySelectorAll("button,input,select").forEach(b=>b.disabled=true);
+}
+function clear(){
+ stopCapture();
+ for(const node of root.querySelectorAll("[inert]"))node.inert=false;
+ archive=null;data=null;site="";point=0;history=[];session=[];capture=false;query="";stack="";quality="";compare="";only=false;findType="";worker=poolIndex=page=0;error="";
+ main.replaceChildren();$("[data-foot]").replaceChildren();$(".strip").replaceChildren()
+}
+function optionsChanged(){
+ if(!php.checked)wp.checked=false;
+ wp.disabled=!php.checked; clear();id=40;render();status.textContent="Options changed. Run a fresh check."
+}
+function setPoint(s){
+ const m=hits(s)[0]?.minutes[0];
+ point=m?.utc??[...series(s)].sort((a,b)=>b[1]-a[1])[0]?.[0]??end()
+}
+async function check(){
+ if(active||reading||!host.isConnected)return;
+ const token=window.vite_public_request_token||document.getElementById("request_token_head")?.getAttribute("token")?.trim();
+ if(typeof token!=="string"||!token||token==="__APSESS_INVALID__"){clear();id=43;render();return}
+ clearTimeout(pending);pending=null;
+ const began=performance.now(),controller=new AbortController(),back=id;
+ const historical=back===54;
+ active=controller;reading=true;id=40;archive=null;
+ if(!historical)data=null;
+ confirmName.value="";remove.disabled=confirmName.disabled=true;outcome.textContent="";
+ for(const input of options)input.disabled=true;
+ status.textContent="";render();
+ const timer=setTimeout(()=>controller.abort(),10000);
+ try{
+  const response=await fetch(infoURL,{method:"POST",mode:"same-origin",credentials:"same-origin",redirect:"error",signal:controller.signal,headers:{"x-http-token":token,"X-DevKit-Version":version,"X-SitePeek-Preset":preset,...(historical?{"X-SitePeek-History":horizon,"X-SitePeek-Site":site}:{}),"X-SitePeek-PHP":php.checked?"observe":"off","X-SitePeek-WP":wp.checked&&php.checked?"observe":"off","X-SitePeek-DB":db.checked?"observe":"off"}});
+  if(response.status===401||response.status===403){clear();id=43;return}
+  if(!response.ok)throw Error();
+  const body=await response.json();
+  if(!host.isConnected||active!==controller)return;
+  if(body.code==="version_mismatch"){clear();id=44;error=esc(body.backend_version||"Unknown");return}
+  if(body.code==="denied"||body.status===false){clear();id=43;return}
+  if(historical && body.ok===true && body.backend_version===version && body.history?.site===site && body.history.window===horizon){
+   archive=clean(body.history);id=54;return
+  }
+  if(historical||!(body.ok===true&&body.backend_version===version&&body.data&&body.data.name === "sitepeek"&&Array.isArray(body.data.sites)&&body.data.sites.length<=500)){
+   clear();id=45;error=({history_unavailable:"History could not be verified. Check source ownership and rotation.",limit:"Registry exceeds 500 sites or 5,000 bindings.",inventory_unavailable:"Site registry unavailable. Check the panel schema.",runtime_unavailable:"Verify the installed runtime and restore the reviewed ZIP.",metadata:"Check installed metadata."})[body.code]||"Verification failed. Check your session.";return
+  }
+  data=clean(body.data);
+  if(!all().length){clear();id=41;return}
+  const top=events()[0]?.site;
+  const s=all().find(x=>x.site===site)||all().find(x=>x.site===top)||all()[0];
+  site=s.site;setPoint(s);page=0;worker=poolIndex=0;
+  id=back>=40&&back<=45?1:back;
+  if(capture){session.push([data.as_of,range,total(all(),1),total(all(),4),data.incidents.total,Math.round(performance.now()-began)]);if(session.length>=cap){stopCapture();id=26}}
+ }catch(e){clear();id=45}
+ finally{
+  clearTimeout(timer);
+  if(controller===active){
+   active=null;reading=false;confirmName.disabled=php.disabled=db.disabled=false;wp.disabled=!php.checked;
+   try{render();schedule()}catch(e){clear();id=45;render()}
+  }
+ }
+}
+function navigate(n,el){
+ if(n===39){draft=preset;staged={cap,delay,zone}}
+ if(!data&&n!==39&&n!==40)return;
+ if(n!==id){history.push([id,site,point,code]);if(history.length>60)history.shift()}
+
+ if(el?.dataset.site){site=el.dataset.site;setPoint(current())}
+ if(el?.dataset.time)point=Number(el.dataset.time);
+ if(n===7)page=0;
+ if(n===54)archive=null;
+ if(n===52)code=Number(el?.dataset.status||502);
+ id=n;render();main.focus({preventScroll:true});app.scrollIntoView({block:"start"});$(".modal button")?.focus({preventScroll:true})
+}
+function back(){
+ if(!history.length){if(data)id=1;render();return}
+ [id,site,point,code]=history.pop();
+ if(point<start()||point>end())point=end();render()
+}
+function selectMinute(i){
+ point=start()+60*Math.max(0,Math.min(range-1,i));
+ if(id===1)navigate(2);else render()
+}
+root.addEventListener("click",e=>{
+ const b=e.target.closest("button"),plotEl=e.target.closest(".plot");
+ if(active||reading)return;
+ if(plotEl){const r=plotEl.getBoundingClientRect();selectMinute(Math.round(((e.clientX-r.left)*1080/r.width-161)*(range-1)/877));return}
+ if(!b||b.disabled)return;
+ if(b.dataset.go)navigate(Number(b.dataset.go),b);
+ else if(b.dataset.act)action(b.dataset.act,b.dataset.val,b)
+});
+root.addEventListener("keydown",e=>{
+ if(active||reading)return;
+ if(e.key==="Tab"&&$(".modal")){
+  const els=[...$(".modal").querySelectorAll("button:enabled,select:enabled,input:enabled")];
+  const i=els.indexOf(root.activeElement);
+  if(i<0||(!e.shiftKey&&i===els.length-1)||(e.shiftKey&&i===0)){e.preventDefault();els[e.shiftKey?els.length-1:0].focus()}
+ }
+ if(e.key==="Escape"&&history.length){e.preventDefault();e.stopPropagation();back()}
+ if(e.target.matches(".plot")&&["ArrowLeft","ArrowRight","Enter"].includes(e.key)){
+  e.preventDefault();if(e.key==="Enter")navigate(2);
+  else{point=Math.max(start(),Math.min(end(),point+(e.key==="ArrowLeft"?-60:60)));render();$(".plot")?.focus()}
+ }
+});
+root.addEventListener("change",e=>{if(e.target.dataset.select)selectValue(e.target.dataset.select,e.target.value)});
+for(const el of options)el.addEventListener("change",optionsChanged);
+button.addEventListener("click",check);
+remove.addEventListener("click",uninstall);
+confirmName.addEventListener("input",enableRemoval);
+const observer=new MutationObserver(()=>{
+ if(!host.isConnected){observer.disconnect();panelObserver.disconnect();browserTheme.removeEventListener("change",syncTheme);active?.abort();active=null;clear()}
+});
+observer.observe(document.documentElement,{subtree:true,childList:true});
+render();
+})();
+</script>

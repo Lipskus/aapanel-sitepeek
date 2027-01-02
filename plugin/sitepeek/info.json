@@ -1,0 +1,18 @@
+{
+  "name": "sitepeek",
+  "title": "SitePeek",
+  "versions": "0.9.3",
+  "ps": "Read-only incident, WordPress and database diagnostics",
+  "checks": "/www/server/panel/plugin/sitepeek/sitepeek_main.py",
+  "author": "Lipskus",
+  "home": "https://github.com/Lipskus/aapanel-sitepeek",
+  "tip": "lib",
+  "runtime_sha256": "91b221484af2b3d8fd9b65391326a4f09942e43416b5462730d14ee1a0b14f00",
+  "files": {
+    "sitepeek_main.py": "fc16798819caab2a593dc15f17e1d6eebf366c861da5a6497c4b3589d571f7d9",
+    "runtime.py": "91b221484af2b3d8fd9b65391326a4f09942e43416b5462730d14ee1a0b14f00",
+    "index.html": "6a797a3c7074e510b311ba70048b56a74878e8c51213cf114dab51386adaf0c6",
+    "icon.png": "bed4068145a3937660d973c512aa3ababd71a9d53bb7270a963e272f652ed189",
+    "install.sh": "f01403dd748a04feb774b330582b00e6c5ca93247861207b5d6ccb236aa38f67"
+  }
+}
